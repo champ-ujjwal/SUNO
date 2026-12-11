@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.pt
+logs/
+outputs_*/
+cifar_data/
+*.out

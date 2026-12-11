@@ -1,0 +1,34 @@
+# SUNO reproducibility package - pinned versions of the environment the paper results were produced in
+# (Python 3.10.19, CUDA 11.8). Only packages that the release code imports are listed.
+#
+# PyTorch with CUDA 11.8 wheels comes from the PyTorch index, e.g.
+#   pip install --index-url https://download.pytorch.org/whl/cu118 torch==2.7.1+cu118 torchvision==0.22.1+cu118
+#   pip install -r requirements.txt
+# or keep the line below, which adds that index for torch/torchvision only.
+# On a CPU-only or different-CUDA machine drop the "+cu118" suffix (results then may differ in the last digits).
+--extra-index-url https://download.pytorch.org/whl/cu118
+
+torch==2.7.1+cu118
+torchvision==0.22.1+cu118
+
+# OpenAI CLIP (clip.load("ViT-B/32") / "RN50"), pinned to the commit that was installed
+clip @ git+https://github.com/openai/CLIP.git@dcba3cb2e2827b402d2701e7e1c7d9fed8a20ef1
+ftfy==6.3.1          # required by CLIP's tokenizer
+regex==2026.1.15     # required by CLIP's tokenizer
+
+# LoRA (HuggingFace peft). peft pulls in its own dependencies; the tested versions were
+# transformers==5.1.0, accelerate==1.12.0, safetensors==0.7.0.
+peft==0.18.1
+
+numpy==1.26.4
+scipy==1.15.3
+scikit-learn==1.7.2
+kneed==0.8.6         # elbow (knee) detection for the number of senses K
+pillow==12.3.0
+tqdm==4.67.3
+matplotlib==3.10.8
+PyYAML==6.0.3
+
+# Optional: only for re-scraping images with data/homonym18k/collect_dataset.py
+# apify-client==2.5.1
+# requests==2.32.5
