@@ -7,7 +7,7 @@ Table 5  the held-out paraphrases of the forgotten sense apple_fruit (evaluation
          paraphrases (reverse direction) are written to table5_queries_apple_company.tex.
 Table 6  forget apple_fruit: A_f, F-mAP over Q_w, Q_w/o and all 15 queries (mean AP, sklearn average precision over
          the whole gallery = every test image), A_t; mean over seeds 0, 1, 2 (evaluation/retrieval.py).
-Both forget directions are run (retrieval_eval.py); table_retrieval.tex is the detailed table averaged over both
+Both forget directions are run; table_retrieval.tex is the detailed table averaged over both
 directions (F-mAP, P@10, target-sense queries). SUNO uses the hand-picked apple exemplar folders.
 
     python scripts/table5_6_retrieval.py                       # seeds 0 1 2, both directions

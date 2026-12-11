@@ -20,15 +20,13 @@ Experiment keys
     exemplar_folder_senses  senses that use the exemplar folder even when exemplar_source is random_*
                             (Table 1: the hand-picked apple exemplars of data/homonym18k/exemplars.json)
     imbalance               n_forget (list or null), n_retain, stage1_once, stage1_n_forget (Sec. 7.9)
-    data.dataset            homonym18k | cifar100 | cifar100_merged; data.synthetic_homonym (CIFAR merge name)
+    data.dataset            homonym18k | cifar100_merged; data.synthetic_homonym (CIFAR merge name)
     stage1_objective        clip (suno.stage1.train_stage1) | merge (train_stage1_merge, section stage1_merge)
     stage1_fixed_seed       null = Stage 1 trained with every seed; an int = one Stage-1 model (this seed)
                             shared by all seeds (clustering ablation, Table 10)
-    single_sense            true for class unlearning without a homonym (CIFAR-100 Table 2): SUNO == SUNO-P, the
-                            SUNO row is not run and is reported as the SUNO-P result (flagged in the outputs)
-    evaluation.mode         accuracy | retrieval | lira | mia_learned (learned attack on apple, mia_evaluation.py)
-    evaluation.precision    float64 (default; mia_evaluation.attack_features correctness) | float32
-                            (resnet_bat_accuracy.py:accuracies; Homonym18K accuracy mode, RN50 bat ablation)
+    evaluation.mode         accuracy | retrieval | lira
+    evaluation.precision    float64 (default; evaluation.features.attack_features) | float32
+                            (evaluation.accuracy.float32_correct; RN50 bat ablation, Table D3)
     retrieval.*             queries file (null = evaluation/queries_apple.json), table6_direction
     lira.*                  shadows, stage, shadow_ids (staged / multi-GPU runs, see table12_mia_lira.py)
     smoke_settings.*        what --smoke shrinks (images per class, number of homonyms, shadows, ...)
@@ -50,8 +48,8 @@ ALL_METHODS = ["pretrained", "original", "retrain", "ga", "graddiff", "kl", "fis
 BASELINE_METHODS = ["ga", "graddiff", "kl", "fisher", "emmn"]
 EVAL_ONLY_METHODS = ["pretrained", "original"]          # no training after Stage 1
 EXEMPLAR_SOURCES = ["folder", "first_train", "random_train", "random_test"]
-DATASETS = ["homonym18k", "cifar100", "cifar100_merged"]
-EVAL_MODES = ["accuracy", "retrieval", "lira", "mia_learned"]
+DATASETS = ["homonym18k", "cifar100_merged"]
+EVAL_MODES = ["accuracy", "retrieval", "lira"]
 
 EXPERIMENT_DEFAULTS = {
     "experiment": "run",
@@ -65,29 +63,28 @@ EXPERIMENT_DEFAULTS = {
     "exemplar_folder_senses": [],
     "imbalance": {
         "n_forget": None,            # list of forget-sense sizes; null = no imbalance ablation
-        "n_retain": 500,             # imbalance_ablation.py:N_RETAIN
+        "n_retain": 500,             # retained-sense training images (Sec. 7.9)
         "stage1_once": False,
-        "stage1_n_forget": 500,      # imbalance_ablation.py: max(FORGET_SIZES), size of the Stage-1-once set
+        "stage1_n_forget": 500,      # forget-sense size of the Stage-1-once set
     },
     "data": {"dataset": "homonym18k", "synthetic_homonym": None},
     "stage1_objective": "clip",
     "stage1_fixed_seed": None,
-    "single_sense": False,
-    "evaluation": {"mode": "accuracy", "precision": "float64"},   # precision: float32 = resnet_bat_accuracy.py
+    "evaluation": {"mode": "accuracy", "precision": "float64"},   # precision: float32 = RN50 bat ablation
     "retrieval": {"queries": None, "table6_direction": "apple_fruit"},
     "lira": {
-        "shadows": 16,               # mia_all_homonyms.py --shadows default
+        "shadows": 16,               # number of LiRA shadow models
         "stage": "all",              # all | prep | shadow | original | run | table
         "shadow_ids": None,          # stage shadow: train only these shadow ids (one process per GPU)
         "tag": None,                 # stage run: results go to runs_<tag>.jsonl
     },
     "smoke_settings": {
-        "train_per_class": 12,       # mia_evaluation.py --smoke: 12 train / 6 test images per class
+        "train_per_class": 12,       # 12 train / 6 test images per class
         "test_per_class": 6,
-        "cifar_train_per_class": 20,  # cifar100_class_unlearning.py --smoke: 20 train / 5 test per class
+        "cifar_train_per_class": 20,  # 20 train / 5 test per class
         "cifar_test_per_class": 5,
         "max_homonyms": 1,           # number of homonyms (CIFAR: forget classes) kept in smoke mode
-        "shadows": 4,                # mia_all_homonyms.py --smoke
+        "shadows": 4,                # LiRA shadows in smoke mode
         "max_imbalance_sizes": 2,
     },
 }
@@ -100,13 +97,13 @@ def with_experiment_defaults(cfg):
 
 def apply_smoke(cfg):
     """--smoke: tiny subsets (applied by the engine), 1 seed, 1 epoch / 2 steps everywhere (suno.utils.SMOKE).
-    Exception: CLIPErase keeps its epochs (2 steps each), as run_cliperase under mia_evaluation.py --smoke."""
+    Exception: CLIPErase keeps its epochs (2 steps each)."""
     cfg["smoke"] = True
     cfg["seeds"] = list(cfg["seeds"])[:1]
     cfg["stage1"]["epochs"] = 1
     cfg["stage1_merge"]["epochs"] = 1
     for name, sec in cfg["baselines"].items():
-        if name != "cliperase":          # mia_evaluation.py --smoke keeps CLIPErase's epochs (limited(): 2 steps each)
+        if name != "cliperase":          # CLIPErase keeps its epochs (limited(): 2 steps each)
             sec["epochs"] = 1
     cfg["lira"]["shadows"] = cfg["smoke_settings"]["shadows"]
     imb = cfg["imbalance"]
@@ -132,7 +129,7 @@ def validate(cfg):
     if cfg["evaluation"]["mode"] not in EVAL_MODES:
         errors.append(f"evaluation.mode must be one of {EVAL_MODES}")
     if cfg["evaluation"]["mode"] != "accuracy" and cfg["data"]["dataset"] != "homonym18k":
-        errors.append("retrieval / lira / mia_learned evaluation is implemented for homonym18k only")
+        errors.append("retrieval / lira evaluation is implemented for homonym18k only")
     if cfg["evaluation"].get("precision", "float64") not in ("float64", "float32"):
         errors.append("evaluation.precision must be float64 or float32")
     if cfg["stage1_objective"] not in ("clip", "merge"):
@@ -182,7 +179,7 @@ def dumps(cfg):
 
 
 def default_config_path(name):
-    """configs/main/<name> inside the release folder."""
+    """configs/main/<name> inside the repository."""
     return os.path.join(ROOT, "configs", "main", name)
 
 

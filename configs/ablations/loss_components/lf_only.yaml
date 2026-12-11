@@ -1,7 +1,4 @@
-# Paper: Section 7.2, Table 7 (loss component ablation on Homonym18K).
-# Changed parameter: L_f only: suno.lambda_t = 0.0, suno.lambda_g = 0.0 (lambda_f = 1).
-# A disabled term is switched off by a zero weight; the training loop, batches and seeds are unchanged.
-# All homonyms and forget directions of Table 1 (inherited from the base config).
+# Paper: Sec. 7.2, Table 7. L_f only (lambda_t = lambda_g = 0); all 30 tasks.
 base: ../../main/table1_homonym18k.yaml
 experiment: ablation_loss_lf_only
 output_dir: ablations/loss_components/lf_only

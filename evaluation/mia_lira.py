@@ -1,8 +1,7 @@
 """
-Membership inference over all homonyms with shared-shadow LiRA (Carlini et al., S&P 2022), from
-mia_all_homonyms.py and the helpers it uses from mia_shadow.py / mia_evaluation.py.
+Membership inference over all homonyms with shared-shadow LiRA (Carlini et al., S&P 2022); Sec. 7.8, Table 12.
 
-Setting (mia_all_homonyms.py)
+Setting
     Senses       : the 30 senses of Homonym18K (15 two-sense homonyms).
     Clean pools  : evaluation.dedup.build_clean_pools (no exemplar folders: same rule for every sense).
     Exemplars    : M = 5 random clean forget-sense TEST images per sense (RNG 1234 + seed), removed from the
@@ -49,7 +48,7 @@ from . import METHOD_DISPLAY
 from .accuracy import split_accuracies
 from .features import attack_features, auc_with_ci
 
-N_SHADOWS = 16                      # mia_all_homonyms.py --shadows default
+N_SHADOWS = 16                      # K shadow models
 SHADOW_SEED = 7_000_003             # mask RNG; shadow s uses seed SHADOW_SEED + s (never a target seed)
 N_BOOT_STRATIFIED = 500
 METHODS = ["original", "ga", "graddiff", "kl", "fisher", "emmn", "cliperase", "suno_p", "suno", "retrain"]
@@ -60,7 +59,6 @@ TABLE_ORDER = ["original", "retrain", "ga", "graddiff", "kl", "fisher", "emmn", 
 # CONFIDENCE  phi = log(p_y / (1 - p_y))
 # ============================================================
 
-# from mia_shadow.py:phi_and_correct
 def phi_and_correct(model, comb, idx):
     """phi from the float64 log-space CE of attack_features: CE = softplus(t) with
     t = log((1-p_y)/p_y), hence phi = -t = -log(expm1(CE)), computed stably."""
@@ -76,7 +74,6 @@ def phi_and_correct(model, comb, idx):
 # LiRA
 # ============================================================
 
-# from mia_all_homonyms.py:lira_scores
 def lira_scores(phi_t, phis, in_mask):
     """phi_t: (n,) target phi; phis: (K, n) shadow phi; in_mask: (K, n) shadow trained on image.
     Returns (online, offline) scores. Global variances; per-image means."""
@@ -98,12 +95,11 @@ def lira_scores(phi_t, phis, in_mask):
 # ATTACK SETUP (pools, exemplars, evaluation sets)
 # ============================================================
 
-# from mia_all_homonyms.py:main (set-up block after build_clean_pools)
 def prepare_lira(train_ds, test_ds, train_sub, test_sub, train_ok, test_ok, seed, log, senses=None,
                  n_ex=_cfg.NUM_EXEMPLARS):
     """Combined dataset, exemplars, attacker pool, evaluation sets and 'dirty' images.
 
-    train_ds / test_ds: HomonymDataset with bat_baseball already excluded. train_sub / test_sub: the image
+    train_ds / test_ds: HomonymDataset (data.exclude_classes applied). train_sub / test_sub: the image
     subsets used (normally every image of ``senses``). Indices in the returned dict are into ``comb``
     (train images first, test image i -> ntr + i)."""
     comb = concat_datasets(train_ds, test_ds)
@@ -141,7 +137,6 @@ def shadow_masks(n_pool, k):
     return np.argsort(rng.rand(k, n_pool), axis=0) < k // 2
 
 
-# from mia_all_homonyms.py:shadows (M.train_stage1 -> suno.stage1.train_stage1 with lr / batch arguments)
 def train_shadows(comb, pool, dirty, k, epochs, out_dir, log, only=None, staged=False, must_exist=False,
                   lr=_cfg.STAGE1_LR, batch=_cfg.STAGE1_BATCH):
     """Train K shadows (cached one by one in <out_dir>/shadows/shadow<s>_e<epochs>.npz). Each trains on the
@@ -182,14 +177,10 @@ def train_shadows(comb, pool, dirty, k, epochs, out_dir, log, only=None, staged=
     return np.stack(phis), np.stack(masks)
 
 
-shadows = train_shadows          # original name
-
-
 # ============================================================
 # SCORING A TARGET MODEL
 # ============================================================
 
-# from mia_all_homonyms.py:main.evaluate (LiRA part)
 def score_target(model, comb, evalset, phis, in_mask, pool, seed):
     """Online / offline LiRA scores and (non-stratified) AUCs of one target model on one forget sense.
     evalset: {"mem": combined idx, "non": combined idx}; phis / in_mask from train_shadows over ``pool``."""
@@ -209,7 +200,6 @@ def score_target(model, comb, evalset, phis, in_mask, pool, seed):
             "s_offline_mem": off[:nm].tolist(), "s_offline_non": off[nm:].tolist()}
 
 
-# from mia_all_homonyms.py:main.evaluate (accuracies + LiRA)
 def evaluate_target(model, lira, phis, in_mask, forget_s, retain_s, homonym, seed):
     """A_f / A_t / A_g on the full test split + LiRA scores for forget sense ``forget_s``."""
     comb = lira["comb"]
@@ -224,7 +214,6 @@ def evaluate_target(model, lira, phis, in_mask, forget_s, retain_s, homonym, see
 # SENSE-STRATIFIED AUC AND TABLE
 # ============================================================
 
-# from mia_all_homonyms.py:_auc
 def _auc(a, b):
     """Mann-Whitney AUC (ties count 1/2)."""
     from scipy.stats import rankdata
@@ -232,7 +221,6 @@ def _auc(a, b):
     return (r[:len(a)].sum() - len(a) * (len(a) + 1) / 2) / (len(a) * len(b))
 
 
-# from mia_all_homonyms.py:stratified_auc
 def stratified_auc(rs, kind, n_boot=N_BOOT_STRATIFIED, seed=0):
     """AUC over within-sense (member, non-member) pairs only, weighted by #pairs per sense,
     with a bootstrap CI that resamples members and non-members within each sense.
@@ -259,11 +247,10 @@ def load_runs(out_dir, pattern="runs*.jsonl"):
 
 
 def missing_runs(runs, methods, senses):
-    """(method, forget sense) pairs without a run (mia_all_homonyms.py --stage table check)."""
+    """(method, forget sense) pairs without a run."""
     return [(m, c) for m in methods for c in senses if not any(r["method"] == m and r["forget"] == c for r in runs)]
 
 
-# from mia_all_homonyms.py:write_table (M.DISPLAY -> display argument)
 def write_table(runs, senses, out_dir, log, epochs, display=None, seed=0):
     """summary.json + table_mia_all.tex (offline LiRA, sense-stratified AUC, 95% bootstrap CI)."""
     display = display or METHOD_DISPLAY

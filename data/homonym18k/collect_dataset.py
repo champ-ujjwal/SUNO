@@ -1,20 +1,16 @@
 """
 Re-scrape Homonym18K-style images from Google Images through the Apify actor used for the paper.
 
-This is the cleaned version of the original collection script:
-  * the Apify API token is read from the environment variable APIFY_TOKEN (never hard-coded),
-  * the output folder is a command-line argument,
-  * the search queries come from queries.json (recovered from the original script),
-  * every saved image is logged with its query and source URL in <out>/manifest.csv
-    (the original script did NOT record URLs, which is why the released dataset has no per-image source list).
+The Apify API token is read from the environment variable APIFY_TOKEN, the search queries come from
+queries.json, and every saved image is logged with its query and source URL in <out>/manifest.csv.
 
-The download logic itself is unchanged: up to 600 images per sense, at most 3x that many results per query,
+Up to 600 images per sense, at most 3x that many results per query,
 images narrower than 80 px are skipped, everything else is converted to RGB, resized to 224x224 (aspect ratio
 not kept) and saved as <out>/<homonym>/<sense>/<count>.jpg. If a sense is still short after the main queries,
 the "fill" queries (each base query + a suffix from queries.json) are tried.
 
 IMPORTANT: Google Images results change over time, so a re-scrape gives DIFFERENT images from the released
-dataset. Use verify_dataset.py to check a copy of the original images, and build_splits.py to arrange either.
+dataset. Use verify_dataset.py to check a copy of the released images, and build_splits.py to arrange either.
 
 Usage:
     export APIFY_TOKEN=...            # your own Apify token
@@ -108,7 +104,7 @@ class Collector:
         return count
 
     def download(self, folder, queries, fill_suffixes, out_root):
-        """Original download_images_multi(): main queries, then fill-up queries if still short."""
+        """Main queries, then fill-up queries if still short."""
         save_folder = os.path.join(out_root, folder)
         os.makedirs(save_folder, exist_ok=True)
         count = len(os.listdir(save_folder))
@@ -143,8 +139,6 @@ def main():
     ap.add_argument("--queries", default=os.path.join(HERE, "queries.json"))
     ap.add_argument("--senses", nargs="*", default=None,
                     help="'<homonym>/<sense>' folders to download (default: all senses used in the experiments)")
-    ap.add_argument("--include-excluded", action="store_true",
-                    help="also download senses excluded from the experiments (bat/baseball)")
     ap.add_argument("--variant", default="last",
                     help="which query list per sense: last (default) | first | all | <index>")
     ap.add_argument("--images-per-class", type=int, default=None, help="default: value in queries.json (600)")
@@ -161,7 +155,7 @@ def main():
             raise SystemExit(f"No queries for {unknown}. Known: {sorted(queries)}")
         todo = args.senses
     else:
-        todo = [s for s, q in queries.items() if q["used_in_experiments"] or args.include_excluded]
+        todo = [s for s, q in queries.items() if q["used_in_experiments"]]
     missing = meta.get("missing_senses", [])
     if missing:
         print(f"NOTE: no recorded queries for {missing}; they cannot be re-scraped with this script.")

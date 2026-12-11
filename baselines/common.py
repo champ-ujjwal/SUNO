@@ -12,15 +12,14 @@ Common protocol (identical for every baseline):
         L_forget = - CE( 100 * z_img @ T_gallery^T , y = true coarse class of the image )
 
     T_gallery = normalised text embeddings of "a photo of <coarse class>" of the starting model
-    (constant during training because the text tower is frozen); 100 = the fixed CLIP logit scale used
-    everywhere in the original code;
+    (constant during training because the text tower is frozen); 100 = the fixed CLIP logit scale;
   * data-dependent regularisers (GradDiff, KL, EMMN) are computed on retain batches drawn from
     retain_idx (= D_t U D_g), cycled alongside the forget batches (one retain batch per forget batch);
     Fisher's regulariser is a parameter term and GA has none, so these two never load retain data;
   * an epoch is one pass over D_f (forget loader seeded seed + epoch, retain loader seed + 1000, as in
-    the CLIPErase / SUNO loops of mia_evaluation.py).
+    the CLIPErase and SUNO loops).
 
-Seeding follows mia_evaluation.py:main: the caller calls suno.utils.set_seed(seed) before building the
+Seeding: the caller calls suno.utils.set_seed(seed) before building the
 model; seed is used here only for the data order.
 """
 
@@ -37,7 +36,7 @@ from suno.utils import DEVICE, cycle, limited, loader
 METHODS = ["ga", "graddiff", "kl", "emmn", "fisher"]
 DISPLAY = {"ga": "GA", "graddiff": "GradDiff", "kl": "KL Minimization", "emmn": "EMMN", "fisher": "Fisher"}
 
-LOGIT_SCALE = 100.0            # fixed CLIP logit scale of the original code (100 * z_img @ z_txt^T)
+LOGIT_SCALE = 100.0            # fixed CLIP logit scale (100 * z_img @ z_txt^T)
 DEFAULT_OPTIMIZER = "adamw"    # App. B.2: AdamW for every baseline
 
 

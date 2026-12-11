@@ -2,21 +2,20 @@
 Per-sample black-box signals of the model's own zero-shot coarse classifier, and AUC helpers.
 
 ``attack_features`` is the single source of (a) the zero-shot correctness used for A_f / A_t / A_g on
-Homonym18K, (b) the LiRA confidence phi and (c) the learned-attack features. It is computed in float64
-log-space (logit scale 100 over the coarse-prompt gallery "a photo of <coarse>").
+Homonym18K and (b) the LiRA confidence phi. It is computed in float64 log-space (logit scale 100 over the
+coarse-prompt gallery "a photo of <coarse>").
 """
 
 import numpy as np
 import torch
 import torch.nn.functional as F
-from sklearn.metrics import roc_auc_score, roc_curve
+from sklearn.metrics import roc_auc_score
 
 from suno.model import image_embeddings, text_gallery
 
 FEATURE_NAMES = ["loss", "p_true", "max_p", "entropy", "m_entropy", "margin", "cos_true"]
 
 
-# from mia_evaluation.py:attack_features
 @torch.no_grad()
 def attack_features(model, ds, idx):
     """Per-sample black-box signals from the model's own zero-shot coarse classifier.
@@ -53,7 +52,6 @@ def attack_features(model, ds, idx):
     return feats, correct
 
 
-# from mia_evaluation.py:auc_with_ci
 def auc_with_ci(scores_in, scores_out, rng, n_boot=1000):
     y = np.r_[np.ones(len(scores_in)), np.zeros(len(scores_out))]
     s = np.r_[scores_in, scores_out]
@@ -65,17 +63,3 @@ def auc_with_ci(scores_in, scores_out, rng, n_boot=1000):
         boots.append(roc_auc_score(y, np.r_[a, b]))
     lo, hi = np.percentile(boots, [2.5, 97.5])
     return float(auc), float(lo), float(hi)
-
-
-# from mia_evaluation.py:best_balanced_acc
-def best_balanced_acc(scores_in, scores_out):
-    y = np.r_[np.ones(len(scores_in)), np.zeros(len(scores_out))]
-    fpr, tpr, _ = roc_curve(y, np.r_[scores_in, scores_out])
-    return float(0.5 + np.max(np.abs(tpr - fpr)) / 2)     # direction-agnostic
-
-
-# from mia_evaluation.py:tpr_at_fpr
-def tpr_at_fpr(scores_in, scores_out, target=0.05):
-    y = np.r_[np.ones(len(scores_in)), np.zeros(len(scores_out))]
-    fpr, tpr, _ = roc_curve(y, np.r_[scores_in, scores_out])
-    return float(np.interp(target, fpr, tpr))

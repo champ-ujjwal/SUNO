@@ -1,9 +1,9 @@
 """
 Text-to-image retrieval with held-out, sense-specific paraphrases (paper Section 6.5, Tables 5-6).
 
-Queries (queries_apple.json, copied verbatim from retrieval_eval.py:QUERIES; none equals the training prompt
+Queries (queries_apple.json; none equals the training prompt
 "a photo of apple"): per sense two groups, with the word "apple" (Q_w, 7 queries) and without it (Q_w/o, 8).
-Gallery  : ALL test images (with bat_baseball excluded from the dataset). Relevant = test images of the
+Gallery  : ALL test images. Relevant = test images of the
            queried sense.
 Score    : cosine between the normalised text and image embeddings of the evaluated model.
 Metrics  : per query AP (sklearn average_precision_score over the whole gallery), P@10, P@50.
@@ -11,7 +11,7 @@ Metrics  : per query AP (sklearn average_precision_score over the whole gallery)
            F-mAP(Q_w), F-mAP(Q_w/o) = mean AP per group. Forget-sense queries -> forgetQ_*, queries of the
            retained sense -> targetQ_*.
 A_f, A_t : coarse zero-shot accuracy (evaluation.accuracy) on forget / retained sense test images.
-Table 6  : forget direction "fruit" only, mean over seeds 0,1,2 (EACL/table6_retrieval/summarize_table6.py).
+Table 6  : forget direction "fruit" only, mean over seeds 0,1,2.
 """
 
 import json
@@ -41,11 +41,10 @@ def load_queries(path=None):
 
 
 def gallery_indices(test_ds):
-    """Retrieval gallery = every test image (retrieval_eval.py: test_idx = np.arange(len(test_ds)))."""
+    """Retrieval gallery = every test image."""
     return np.arange(len(test_ds))
 
 
-# from retrieval_eval.py:text_embeddings
 @torch.no_grad()
 def text_embeddings(model, prompts):
     model.eval()
@@ -53,7 +52,6 @@ def text_embeddings(model, prompts):
     return F.normalize(z.float(), dim=-1).cpu()
 
 
-# from retrieval_eval.py:retrieval_scores (global QUERIES -> ``queries`` argument)
 @torch.no_grad()
 def retrieval_scores(model, test_ds, test_idx, queries=None):
     """Returns {sense: {group: {"ap":[..], "p10":[..], "p50":[..]}}} over all queries."""
@@ -76,7 +74,6 @@ def retrieval_scores(model, test_ds, test_idx, queries=None):
     return out
 
 
-# from retrieval_eval.py:summarize_scores
 def summarize_scores(scores, sense):
     """Mean over all queries of one sense (both groups) + per group."""
     d = {}
@@ -88,14 +85,13 @@ def summarize_scores(scores, sense):
 
 
 def chance_precision(test_ds, test_idx, senses):
-    """|sense| / |gallery| per sense (retrieval_eval.py:main)."""
+    """|sense| / |gallery| per sense."""
     return {s: float((test_ds.targets[test_idx] == test_ds.class_to_idx[s]).mean()) for s in senses}
 
 
-# from retrieval_eval.py:main (per-model evaluation block)
 def evaluate_retrieval(model, test_ds, test_idx, forget_s, retain_s, queries=None):
-    """All Table 5/6 quantities of one model for one forget direction. Returns the run dict of
-    retrieval_eval.py without method / direction / seed / time."""
+    """All Table 5/6 quantities of one model for one forget direction. Returns the run dict
+    without method / direction / seed / time."""
     queries = load_queries() if queries is None else queries
     chance = chance_precision(test_ds, test_idx, queries)
     _, correct = attack_features(model, test_ds, test_idx)
@@ -120,7 +116,6 @@ BOTH_DIRECTION_KEYS = ["A_f", "A_t", "forgetQ_ap", "forgetQ_ap_without_apple", "
                        "targetQ_ap", "targetQ_ap_without_apple", "targetQ_p10", "chance_forget", "chance_target"]
 
 
-# from EACL/table6_retrieval/summarize_table6.py (aggregation)
 def table6_rows(runs, methods, seeds, direction="fruit"):
     """Paper Table 6: one forget direction (fruit), mean/std over seeds of A_f, F-mAP(Q_w), F-mAP(Q_w/o),
     F-mAP(all), A_t. Returns ({method: {key: (mean, std, n_seeds)}}, [missing descriptions])."""
@@ -137,7 +132,6 @@ def table6_rows(runs, methods, seeds, direction="fruit"):
     return table, missing
 
 
-# from EACL/table6_retrieval/summarize_table6.py (output files)
 def write_table6(table, methods, seeds, out_dir, display=None):
     """table6.{csv,md,tex} in out_dir (fruit direction, mean over seeds)."""
     display = display or METHOD_DISPLAY
@@ -174,7 +168,7 @@ def write_table6(table, methods, seeds, out_dir, display=None):
     return "\n".join(md)
 
 
-# from retrieval_eval.py:write_table (aggregation part: both directions per seed, then mean/std over seeds)
+# both directions averaged per seed, then mean/std over seeds
 def both_direction_rows(runs, methods, seeds, directions):
     rows = {}
     for m in methods:
@@ -190,7 +184,6 @@ def both_direction_rows(runs, methods, seeds, directions):
     return rows
 
 
-# from retrieval_eval.py:write_table (M.HOMONYM / DISPLAY / args -> arguments)
 def write_table(runs, methods, seeds, directions, out_dir, log, homonym="apple", display=None):
     """Detailed retrieval table (P@k, target-sense queries), averaged over both directions:
     summary.json and table_retrieval.tex in out_dir."""

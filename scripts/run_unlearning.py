@@ -1,7 +1,6 @@
 #!/usr/bin/env python
 """
-Shared experiment engine of the SUNO reproducibility package. Every main-table script and every ablation
-config runs through this file.
+Shared experiment engine. Every main-table script and every ablation config runs through this file.
 
     python scripts/run_unlearning.py --config configs/main/table1_homonym18k.yaml
     python scripts/run_unlearning.py --config configs/ablations/lora_rank/r16.yaml --seeds 0
@@ -11,7 +10,7 @@ config runs through this file.
 Options: --config, --smoke, --seeds, --output_dir, --methods, --homonyms, --directions,
          --set key.sub=value ... (any config key), --num_workers, --print_config
 
-Protocol (mia_evaluation.py:main, mia_all_homonyms.py:main, cifar100_class_unlearning.py:main)
+Protocol
     for every seed
         Stage 1 ('Original'): CLIP InfoNCE on (image, coarse prompt), LoRA on both towers, once per seed,
             cached in <output_root>/stage1_ckpt/<dataset>_<key>/ (key = hash of data, model, Stage-1 recipe and
@@ -26,21 +25,20 @@ Protocol (mia_evaluation.py:main, mia_all_homonyms.py:main, cifar100_class_unlea
             suno_p      suno.unlearn.run_suno with the ground-truth D_f / D_t / D_g
             suno        sense discovery on D_h = D_f U D_t (K-Means++, elbow K, M exemplars, nearest centroid),
                         then run_suno with the discovered D_f / D_t and the same D_g
-            evaluation  accuracy (A_f / A_t / A_g), retrieval (Tables 5-6), lira (membership inference, all
-                        senses) or mia_learned (learned logistic-regression attack on apple, mia_evaluation.py)
+            evaluation  accuracy (A_f / A_t / A_g), retrieval (Tables 5-6) or lira (membership inference, all
+                        senses)
         Every method except retrain starts from suno.utils.set_seed(seed) + a copy of the Stage-1 model.
 
 Exemplars of the forget sense for SUNO (exemplar_source, per sense overridable with exemplar_folder_senses)
-    folder        $SUNO_EXEMPLAR_ROOT/<sense>/, the first M files in sorted order (mia_evaluation.py)
-    first_train   <data_root>/train/<sense>/, the first M files in sorted order (resnet_bat_accuracy.py:
-                  EXEMPLAR_DIR = TRAIN_ROOT/{sense}; used by the RN50 bat ablation, Table D3)
-    random_train  M random training images of the forget sense, np.random.RandomState(seed)
-                  (cifar100_class_unlearning.py); prototype from their embeddings
-    random_test   M random duplicate-free test images of the forget sense, RandomState(1234 + seed) over all senses
-                  (mia_all_homonyms.py); they are removed from the membership-inference non-members
+    folder        $SUNO_EXEMPLAR_ROOT/<sense>/, the first M files in sorted order
+    first_train   <data_root>/train/<sense>/, the first M files in sorted order (RN50 bat ablation, Table D3)
+    random_train  M random training images of the forget sense, np.random.RandomState(seed); prototype from
+                  their embeddings
+    random_test   M random duplicate-free test images of the forget sense, RandomState(1234 + seed) over all senses;
+                  they are removed from the membership-inference non-members (Table 12)
 
 Other modes: discovery_only (sense discovery statistics only, Table 10 / Fig. 4), imbalance.n_forget
-(Sec. 7.9, Table 13; imbalance_ablation.py), single_sense (CIFAR-100 Table 2: SUNO == SUNO-P, SUNO row not run).
+(Sec. 7.9, Table 13).
 
 Outputs in the experiment folder: log.txt, config_resolved.yaml, runs.jsonl (one line per run; finished runs are
 skipped when the command is repeated, except in --smoke), results.json (summary + runs + paper numbers),
@@ -59,7 +57,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
-import experiment_config as X  # noqa: E402  (puts the release root on sys.path)
+import experiment_config as X  # noqa: E402  (puts the repository root on sys.path)
 from suno import config as C  # noqa: E402
 
 DISPLAY = {
@@ -72,12 +70,8 @@ METRICS = {
     "retrieval": ["A_f", "A_t", "forgetQ_ap_with_apple", "forgetQ_ap_without_apple", "forgetQ_ap",
                   "forgetQ_p10", "forgetQ_p50", "targetQ_ap", "targetQ_p10"],
     "lira": ["A_f", "A_t", "A_g", "auc_offline", "auc_online"],
-    "mia_learned": ["A_f", "A_t", "A_g", "mia_auc", "mia_efficacy", "auc_loss", "auc_m_entropy",
-                    "attacker_strength_retain_auc"],
 }
-LONG_KEYS = ("per_query", "s_online_mem", "s_online_non", "s_offline_mem", "s_offline_non", "elbow_curve", "_roc")
-SINGLE_SENSE_NOTE = ("not run: without a homonym the forget class has a single sense, so SUNO reduces to SUNO-P "
-                     "(single_sense: true); the SUNO-P result is reported")
+LONG_KEYS = ("per_query", "s_online_mem", "s_online_non", "s_offline_mem", "s_offline_non", "elbow_curve")
 
 
 # ============================================================
@@ -274,12 +268,9 @@ class Experiment:
             per_tr, per_te = sm["train_per_class"], sm["test_per_class"]
         else:
             root = cfg["paths"]["cifar_root"]
-            if self.kind == "cifar100":
-                self.train_ds, self.test_ds = D.Cifar100(True, self.tfm, root=root), D.Cifar100(False, self.tfm, root=root)
-            else:
-                merge = synthetic_homonym_module().get_merge(d["synthetic_homonym"])
-                self.train_ds = D.MergedCifar100(True, self.tfm, merge, root=root)
-                self.test_ds = D.MergedCifar100(False, self.tfm, merge, root=root)
+            merge = synthetic_homonym_module().get_merge(d["synthetic_homonym"])
+            self.train_ds = D.MergedCifar100(True, self.tfm, merge, root=root)
+            self.test_ds = D.MergedCifar100(False, self.tfm, merge, root=root)
             per_tr, per_te = sm["cifar_train_per_class"], sm["cifar_test_per_class"]
         assert list(self.train_ds.classes) == list(self.test_ds.classes), "train/test classes differ"
         excluded = getattr(self.train_ds, "excluded", [])
@@ -287,7 +278,7 @@ class Experiment:
         if not self.tasks:
             raise ValueError("no forget task selected: check homonyms / directions")
         # images used: every image (smoke: the first per_tr / per_te of every class). The membership-inference
-        # smoke run also keeps only the classes of the selected homonyms (mia_all_homonyms.py --smoke).
+        # smoke run also keeps only the classes of the selected homonyms.
         self.subset_classes = list(self.train_ds.classes)
         if self.mode == "lira" and self.smoke:
             keep = {s for t in self.tasks for s in t["senses"]}
@@ -303,7 +294,6 @@ class Experiment:
             + (f", excluded {excluded}" if excluded else "") + f"; {len(self.tasks)} forget task(s)")
         self._exemplar_cache = {}
         self._pools = None
-        self._mia_pools = None
         self._eval_cache = {}
 
     # ---------------- tasks ----------------
@@ -331,12 +321,6 @@ class Experiment:
                     if dirs is None or f in dirs:
                         tasks.append({"homonym": h, "label": h, "forget": f,
                                       "retain": [s for s in senses if s != f], "senses": senses})
-        elif self.kind == "cifar100":
-            for c in (dirs or homs or ds.classes):
-                c = str(c).replace("_", " ")
-                if c not in ds.class_to_idx:
-                    raise ValueError(f"unknown CIFAR-100 class '{c}'")
-                tasks.append({"homonym": c, "label": c, "forget": c, "retain": [], "senses": [c]})
         else:
             for label, members in ds.merge.items():
                 if homs is not None and label not in homs:
@@ -354,11 +338,6 @@ class Experiment:
         """Index sets of one task: f (D_f), t (D_t), g (D_g), hom (D_h = D_f U D_t), retain (D_t U D_g)."""
         np = self.np
         ds, tr = self.train_ds, self.train_sub
-        if self.kind == "cifar100":
-            from evaluation.accuracy import cifar_split
-            f_idx, r_idx, te_f, te_r = cifar_split(ds, self.test_ds, t["forget"], tr, self.test_sub)
-            return {"f": f_idx, "t": np.array([], dtype=int), "g": r_idx, "hom": f_idx, "retain": r_idx,
-                    "te_f": te_f, "te_r": te_r}
         f_idx = np.intersect1d(ds.idx_of(t["forget"]), tr)
         t_idx = (np.intersect1d(np.concatenate([ds.idx_of(s) for s in t["retain"]]), tr) if t["retain"]
                  else np.array([], dtype=int))
@@ -396,40 +375,15 @@ class Experiment:
         return self.cfg["exemplar_source"]
 
     def clean_pools(self, pool_dir=None):
-        """Duplicate-free train / test images (evaluation.dedup; no exemplar folders, as mia_all_homonyms.py)."""
+        """Duplicate-free train / test images (evaluation.dedup; no exemplar folders)."""
         if self._pools is None:
             from evaluation.dedup import build_clean_pools
             self._pools = build_clean_pools(self.train_ds, self.test_ds, self.train_sub, self.test_sub,
                                             pool_dir or self.out_dir, self.log, exemplar_glob=None)
         return self._pools
 
-    def mia_learned_pools(self):
-        """(directions, pools) of the learned membership-inference attack (mia_evaluation.py:main): clean pools
-        with the forget-exemplar folders <exemplar_root>/<homonym>_* removed (build_clean_pools with
-        EXEMPLAR_DIR.format(sense=f"{HOMONYM}_*")), members / non-members per forget sense (make_pools)."""
-        if self._mia_pools is None:
-            import glob
-            from evaluation.dedup import build_clean_pools
-            from evaluation.mia_learned import make_pools
-            homs = sorted({t["homonym"] for t in self.tasks})
-            if len(homs) != 1 or any(len(t["retain"]) != 1 for t in self.tasks):
-                raise ValueError("evaluation.mode mia_learned needs exactly one two-sense homonym "
-                                 "(mia_evaluation.py: apple)")
-            dirs = {t["forget"]: (t["forget"], t["retain"][0]) for t in self.tasks}
-            ex_glob = os.path.join(self.cfg["paths"]["exemplar_root"], f"{homs[0]}_*")
-            if not glob.glob(ex_glob):
-                self.log(f"  [WARN] no exemplar folders match '{ex_glob}': exemplar images are not removed from the pools")
-            train_ok, test_ok = build_clean_pools(self.train_ds, self.test_ds, self.train_sub, self.test_sub,
-                                                  self.out_dir, self.log, exemplar_glob=ex_glob)
-            pools = make_pools(self.train_ds, self.test_ds, self.train_sub, self.test_sub, train_ok, test_ok, dirs)
-            for d, p in pools.items():
-                self.log(f"  [{d}] members |D_f^train|={len(p['mem_f'])}, non-members |D_f^test|={len(p['non_f'])}, "
-                         f"attack-train retain {len(p['mem_r'])}/{len(p['non_r'])}")
-            self._mia_pools = (dirs, pools)
-        return self._mia_pools
-
     def random_test_exemplars(self, seed, n_ex):
-        """(comb, {sense: comb indices}): M random clean test images per sense (mia_all_homonyms.py)."""
+        """(comb, {sense: comb indices}): M random clean test images per sense."""
         if seed not in self._exemplar_cache:
             from suno.data import concat_datasets
             from suno.discovery import sample_exemplar_indices
@@ -447,7 +401,7 @@ class Experiment:
         n_ex = disc.pop("num_exemplars")
         src = self.exemplar_source(t["forget"])
         if src == "first_train":
-            # resnet_bat_accuracy.py: M.EXEMPLAR_DIR = TRAIN_ROOT/{sense} -> first M sorted training images
+            # first M sorted training images of the forget sense (RN50 bat ablation)
             ex_dir = os.path.join(C.train_root(cfg), t["forget"])
             df, dt, info = DI.suno_discover_forget_set(model, self.train_ds, hom_idx, t["forget"], self.tfm, seed,
                                                        self.log, homonym=t["label"], exemplar_dir=ex_dir,
@@ -466,7 +420,6 @@ class Experiment:
             info["exemplars"] = [os.path.basename(p) for p in DI.exemplar_paths(ex_dir, n_ex)]
         else:
             if src == "random_train":
-                # cifar100_class_unlearning.py: rng = np.random.RandomState(seed); rng.choice(f_idx, M, replace=False)
                 rng = np.random.RandomState(seed)
                 ex_idx = np.sort(rng.choice(f_idx, min(n_ex, len(f_idx)), replace=False))
                 ds = self.train_ds
@@ -530,8 +483,7 @@ class Experiment:
 
     def homonym_correct(self, model):
         """Per-test-image coarse zero-shot correctness on Homonym18K. evaluation.precision float64 (default):
-        evaluation.features.attack_features (mia_evaluation.py); float32: evaluation.accuracy.float32_correct
-        (resnet_bat_accuracy.py:accuracies, the RN50 bat ablation)."""
+        evaluation.features.attack_features; float32: evaluation.accuracy.float32_correct (RN50 bat ablation)."""
         if self.cfg["evaluation"].get("precision", "float64") == "float32":
             from evaluation.accuracy import float32_correct
             return float32_correct(model, self.test_ds, self.test_sub)
@@ -544,20 +496,12 @@ class Experiment:
             from evaluation.retrieval import evaluate_retrieval, load_queries
             q = load_queries(self.cfg["retrieval"].get("queries"))
             return evaluate_retrieval(model, self.test_ds, self.test_sub, t["forget"], t["retain"][0], q)
-        if self.mode == "mia_learned":
-            from evaluation.mia_learned import evaluate_model
-            dirs, pools = self.mia_learned_pools()
-            return evaluate_model(model, self.train_ds, self.test_ds, self.train_sub, self.test_sub, pools,
-                                  t["forget"], seed, directions=dirs, homonym=t["homonym"])
         if self.mode == "lira":
             from evaluation.mia_lira import evaluate_target
             return evaluate_target(model, self.lira, self.phis, self.in_mask, t["forget"], t["retain"][0],
                                    t["homonym"], seed)
         if self.kind == "homonym18k":
             return self.accuracy_from_correct(self.homonym_correct(model), t)
-        if self.kind == "cifar100":
-            from evaluation.accuracy import cifar_accuracies
-            return cifar_accuracies(model, self.test_ds, sets["te_f"], sets["te_r"])
         # merged-label CIFAR-100 (synthetic homonyms): per-sense accuracy over the merged label
         from evaluation.accuracy import cifar_correct
         ds, te = self.test_ds, self.test_sub
@@ -634,8 +578,6 @@ def _log_run(log, run):
             s += f" {k}={run[k]:.3f}"
     if "forgetQ_ap" in run:
         s += f" | F-mAP={run['forgetQ_ap']:.3f}"
-    if "mia_auc" in run:
-        s += f" | MIA-AUC={run['mia_auc']:.3f} MIA-Eff={run['mia_efficacy']:.3f}"
     if "auc_offline" in run:
         s += f" | AUC offline={run['auc_offline']:.3f} online={run['auc_online']:.3f}"
     if "discovery" in run:
@@ -645,12 +587,7 @@ def _log_run(log, run):
 
 
 def methods_to_run(cfg):
-    methods = list(cfg["methods"])
-    if cfg.get("single_sense") and "suno" in methods:
-        methods = [m for m in methods if m != "suno"]
-        if "suno_p" not in methods:
-            methods.append("suno_p")
-    return method_order(methods)
+    return method_order(list(cfg["methods"]))
 
 
 def run_tasks(ex, store, seed, methods, method_major=False):
@@ -690,7 +627,6 @@ def run_tasks(ex, store, seed, methods, method_major=False):
         _log_run(log, run)
 
 
-# from imbalance_ablation.py:build_subset (M.HOMONYM / N_RETAIN -> arguments with the same meaning)
 def build_subset(train_ds, forget_s, retain_s, n_forget, seed, smoke, homonym_name, n_retain=500):
     """Training indices: all non-apple images + n_forget forget-sense + N_RETAIN retain-sense images."""
     import numpy as np
@@ -710,7 +646,7 @@ def build_subset(train_ds, forget_s, retain_s, n_forget, seed, smoke, homonym_na
 
 
 def run_imbalance(ex, store, seed, methods):
-    """Sec. 7.9 (imbalance_ablation.py:main): forget-sense training images reduced to n_forget (nested random
+    """Sec. 7.9, Table 13: forget-sense training images reduced to n_forget (nested random
     subsets), retained sense fixed at n_retain, test set unchanged. Stage 1 per size, or once on the balanced
     set (imbalance.stage1_once). The Stage-1 model of every size is also recorded as 'original'."""
     import numpy as np
@@ -723,7 +659,7 @@ def run_imbalance(ex, store, seed, methods):
     for t in ex.tasks:
         assert len(t["retain"]) == 1, "the imbalance ablation needs two-sense homonyms"
     fixed = None
-    if imb["stage1_once"]:   # the balanced set, canonical image order of the first direction (as the original)
+    if imb["stage1_once"]:   # the balanced set, canonical image order of the first direction
         t0 = ex.tasks[0]
         f_all, r_all, g_all = build_subset(ex.train_ds, t0["forget"], t0["retain"][0], imb["stage1_n_forget"], seed,
                                            ex.smoke, t0["homonym"], n_retain)
@@ -772,7 +708,7 @@ def run_imbalance(ex, store, seed, methods):
 def run_discovery_only(ex, store, seed):
     """Sense discovery without unlearning (Table 10 clustering ablation, Fig. 4 elbow plot). With folder exemplars,
     the elbow K and the single-cluster rule this is suno.discovery.discover_senses (silhouette / ARI / NMI / purity /
-    coverage; sense_discovery_clustering_ablation.py); otherwise the SUNO discovery used for unlearning."""
+    coverage); otherwise the SUNO discovery used for unlearning."""
     from suno import discovery as DI
     from suno import model as Mo
     from suno import utils as U
@@ -811,7 +747,7 @@ def run_discovery_only(ex, store, seed):
 
 
 def run_lira(ex, cfg, out_dir, log, methods):
-    """Membership inference with shared-shadow LiRA (mia_all_homonyms.py:main; staged use via lira.stage)."""
+    """Membership inference with shared-shadow LiRA (Table 12; staged use via lira.stage)."""
     from evaluation import mia_lira as L
     lc = cfg["lira"]
     stage, k = lc["stage"], int(lc["shadows"])
@@ -854,7 +790,7 @@ def run_lira(ex, cfg, out_dir, log, methods):
         ex._exemplar_cache[seed] = (lira["comb"], lira["exemplars"])
         runs_path = os.path.join(lira_dir, f"runs_{lc['tag']}.jsonl" if lc.get("tag") else "runs.jsonl")
         store = RunStore(runs_path, ex.smoke, extra_glob_dir=lira_dir if staged else None)
-        run_tasks(ex, store, seed, methods, method_major=True)       # method-major, retrain last (original order)
+        run_tasks(ex, store, seed, methods, method_major=True)       # method-major, retrain last
         if not staged:
             L.write_table(store.runs, senses, lira_dir, log, epochs, display=DISPLAY, seed=seed)
         all_runs += store.runs
@@ -873,14 +809,12 @@ def write_generic_tables(cfg, runs, summary, per_dir, out_dir):
     methods = [m for m in method_order(summary) if m != "discovery"]
     if methods:
         keys = [k for k in METRICS[mode] if any(k in summary[m] for m in methods)]
-        rows = [[DISPLAY[m] + (r"$^\dagger$" if summary[m].get("derived_from") else "")]
-                + [fmt(summary[m].get(k), pm=pm) for k in keys] for m in methods]
-        notes = [r"$^\dagger$ " + SINGLE_SENSE_NOTE] if any(summary[m].get("derived_from") for m in methods) else None
+        rows = [[DISPLAY[m]] + [fmt(summary[m].get(k), pm=pm) for k in keys] for m in methods]
         files.append(latex_table(os.path.join(out_dir, "table_summary.tex"),
                                  f"{tex_escape(cfg['experiment'])}: mean over all forget tasks"
                                  + (f" and {len(cfg['seeds'])} seeds (mean$\\pm$std over seeds)" if pm else ""),
                                  f"tab:{safe_name(cfg['experiment'])}_summary",
-                                 ["Method"] + [tex_escape(k) for k in keys], rows, notes=notes))
+                                 ["Method"] + [tex_escape(k) for k in keys], rows))
         dirs = list(dict.fromkeys(d for m in methods for d in per_dir.get(m, {})))
         if len(dirs) > 1 and mode != "lira":
             keys = [k for k in ("A_f", "A_t", "A_g") if any(k in summary[m] for m in methods)]
@@ -905,7 +839,7 @@ def write_generic_tables(cfg, runs, summary, per_dir, out_dir):
 
 
 def write_imbalance_table(cfg, runs, out_dir):
-    """Mean over directions and seeds per (method, n_forget) (EACL/imbalance summary layout)."""
+    """Mean over directions and seeds per (method, n_forget)."""
     sizes = list(cfg["imbalance"]["n_forget"])
     methods = method_order({r["method"] for r in runs})
     out = {}
@@ -974,14 +908,7 @@ def run_experiment(cfg, out_dir, post=None, num_workers=None):
             extra_out["imbalance"] = write_imbalance_table(cfg, runs, out_dir)
 
     runs = [r for r in runs if r["seed"] in cfg["seeds"]]
-    if cfg.get("single_sense") and "suno" in cfg["methods"]:
-        runs = runs + [dict(r, method="suno", derived_from="suno_p", note=SINGLE_SENSE_NOTE)
-                       for r in runs if r["method"] == "suno_p"]
     summary, per_dir = summarize(runs, cfg["seeds"])
-    for m in summary:
-        if any(r.get("derived_from") for r in runs if r["method"] == m):
-            summary[m]["derived_from"] = "suno_p"
-            summary[m]["note"] = SINGLE_SENSE_NOTE
     files = write_generic_tables(cfg, runs, summary, per_dir, out_dir)
     results = {"experiment": cfg["experiment"], "smoke": bool(cfg.get("smoke")), "seeds": cfg["seeds"],
                "methods": cfg["methods"], "tasks": [{k: t[k] for k in ("homonym", "forget", "retain")} for t in ex.tasks],

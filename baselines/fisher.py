@@ -3,14 +3,12 @@ Fisher Forgetting, App. B.2: forgetting objective + sparsity (L1) term on the tr
 
     L = L_forget(D_f) + l1 * sum_p mean(|p|)        p = trainable (vision) LoRA tensors, l1 = 1e-7
 
-The L1 term is the one of the existing code (mia_evaluation.py:run_forget_only_baseline, 'fisher'); it is
-a parameter term, so no retain data is loaded. AdamW lr 1e-6, 5 epochs, batch 16.
+The L1 term is a parameter term, so no retain data is loaded. AdamW lr 1e-6, 5 epochs, batch 16.
 """
 
 from .common import resolve_hparams, unlearn_loop
 
 
-# regulariser expression from mia_evaluation.py:run_forget_only_baseline (method == "fisher")
 def fisher_regularizer(ctx, retain_batch=None):
     return ctx.hp["l1"] * sum(p.abs().mean() for p in ctx.params)
 

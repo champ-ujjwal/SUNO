@@ -1,13 +1,13 @@
 """
 Sense Discovery Module (Sec. 4, Eq. 3-5; Sec. 7.7).
 
-* run_clustering / select_k_by_elbow : the 9 clustering algorithms of the clustering ablation, K chosen by
-  the elbow (KneeLocator) of each algorithm's own objective over K = 1..8 (sense_discovery_clustering_ablation.py).
+* run_clustering / select_k_by_elbow : the clustering algorithms of Table 10 (K-Means++, BIRCH, spectral,
+  agglomerative Ward), K chosen by the elbow (KneeLocator) of the within-cluster SSE over K = 1..8.
 * build_prototype : c*_f = mean of the L2-normalised embeddings of M exemplars (Eq. 4).
-* suno_discover_forget_set : K-Means++ + elbow K, forget cluster = centroid nearest to c*_f (Eq. 5)
-  (mia_evaluation.py). Optional: fixed (over-estimated) K and the gap-based multi-cluster rule of Sec. 7.7.
+* suno_discover_forget_set : K-Means++ + elbow K, forget cluster = centroid nearest to c*_f (Eq. 5).
+  Optional: fixed (over-estimated) K and the gap-based multi-cluster rule of Sec. 7.7.
 * suno_discover_forget_set_from_indices : the same with exemplars given as dataset indices
-  (mia_all_homonyms.py: 5 random clean forget-sense TEST images).
+  (membership inference, Table 12: 5 random clean forget-sense TEST images).
 * discover_senses : the clustering-ablation version with post-hoc ARI / NMI / silhouette / purity / coverage.
 """
 
@@ -23,20 +23,12 @@ import torch
 import torch.nn.functional as F
 from kneed import KneeLocator
 from PIL import Image
-from sklearn.cluster import (
-    AgglomerativeClustering,
-    Birch,
-    BisectingKMeans,
-    KMeans,
-    SpectralClustering,
-    kmeans_plusplus,
-)
+from sklearn.cluster import AgglomerativeClustering, Birch, KMeans, SpectralClustering
 from sklearn.metrics import (
     adjusted_rand_score,
     normalized_mutual_info_score,
     silhouette_score,
 )
-from sklearn.mixture import GaussianMixture
 from torch.utils.data import DataLoader, Subset
 from tqdm import tqdm
 
@@ -47,41 +39,16 @@ from .utils import DEVICE
 K_RANGE = list(_cfg.K_RANGE)             # K = 1..8 (as in Fig. 4)
 FALLBACK_K = _cfg.FALLBACK_K             # used only if no elbow is detected (logged)
 
-ALL_METHODS = [
-    "kmeans_lloyd",
-    "kmeans_pp",
-    "spherical_kmeans",
-    "bisecting_kmeans",
-    "gmm",
-    "kmedoids_pam",
-    "birch",
-    "spectral",
-    "agglomerative_ward",
-]
+ALL_METHODS = ["kmeans_pp", "birch", "spectral", "agglomerative_ward"]
 
 METHOD_DISPLAY = {
-    "kmeans_lloyd": "K-Means (random init)",
     "kmeans_pp": "K-Means++",
-    "spherical_kmeans": "Spherical K-Means",
-    "bisecting_kmeans": "Bisecting K-Means",
-    "gmm": "Gaussian Mixture Model",
-    "kmedoids_pam": "K-Medoids (PAM)",
     "birch": "BIRCH",
     "spectral": "Spectral Clustering",
     "agglomerative_ward": "Agglomerative (Ward)",
 }
 
-ELBOW_OBJECTIVE = {
-    "kmeans_lloyd": "Within-cluster SSE",
-    "kmeans_pp": "Within-cluster SSE",
-    "spherical_kmeans": "Cosine distortion",
-    "bisecting_kmeans": "Within-cluster SSE",
-    "gmm": "Negative log-likelihood",
-    "kmedoids_pam": "Total dissimilarity",
-    "birch": "Within-cluster SSE",
-    "spectral": "Within-cluster SSE",
-    "agglomerative_ward": "Within-cluster SSE",
-}
+ELBOW_OBJECTIVE = {m: "Within-cluster SSE" for m in ALL_METHODS}
 
 
 # ============================================================
@@ -90,7 +57,6 @@ ELBOW_OBJECTIVE = {
 # X is L2-normalised CLIP image embeddings (n x d).
 # ============================================================
 
-# from sense_discovery_clustering_ablation.py:within_cluster_sse
 def within_cluster_sse(X, labels):
     sse = 0.0
     for c in np.unique(labels):
@@ -99,113 +65,10 @@ def within_cluster_sse(X, labels):
     return sse
 
 
-# from sense_discovery_clustering_ablation.py:cosine_distortion
-def cosine_distortion(X, labels):
-    dist = 0.0
-    for c in np.unique(labels):
-        Xc = X[labels == c]
-        mu = Xc.mean(0)
-        mu = mu / (np.linalg.norm(mu) + 1e-12)
-        dist += float((1.0 - Xc @ mu).sum())
-    return dist
-
-
-# from sense_discovery_clustering_ablation.py:spherical_kmeans
-def spherical_kmeans(X, k, seed, n_init=10, max_iter=300):
-    """K-Means on the unit hypersphere: cosine assignment, re-normalised centroids."""
-    rng = np.random.RandomState(seed)
-    best_labels, best_obj = None, np.inf
-    for _ in range(n_init):
-        C, _ = kmeans_plusplus(X, n_clusters=k, random_state=rng.randint(1 << 30))
-        C = C / np.linalg.norm(C, axis=1, keepdims=True)
-        labels = None
-        for _ in range(max_iter):
-            new_labels = (X @ C.T).argmax(1)
-            if labels is not None and np.array_equal(new_labels, labels):
-                break
-            labels = new_labels
-            for c in range(k):
-                members = X[labels == c]
-                if len(members) == 0:          # re-seed empty cluster at worst-fit point
-                    worst = np.argmin((X @ C.T).max(1))
-                    C[c] = X[worst]
-                else:
-                    m = members.sum(0)
-                    C[c] = m / (np.linalg.norm(m) + 1e-12)
-        obj = float((1.0 - (X @ C.T).max(1)).sum())
-        if obj < best_obj:
-            best_obj, best_labels = obj, labels.copy()
-    return best_labels, best_obj
-
-
-# from sense_discovery_clustering_ablation.py:kmedoids_pam
-def kmedoids_pam(X, k, max_iter=100):
-    """Partitioning Around Medoids (BUILD + SWAP) on cosine dissimilarity. Deterministic."""
-    D = np.clip(1.0 - X @ X.T, 0.0, None)
-    n = len(X)
-
-    # BUILD
-    medoids = [int(np.argmin(D.sum(1)))]
-    nearest = D[medoids[0]].copy()
-    while len(medoids) < k:
-        gains = np.minimum(D, nearest[None, :]).sum(1)
-        gains[medoids] = np.inf
-        m = int(np.argmin(gains))
-        medoids.append(m)
-        nearest = np.minimum(nearest, D[m])
-
-    # SWAP
-    for _ in range(max_iter):
-        Dm = D[medoids]                                  # k x n
-        order = np.argsort(Dm, axis=0)
-        d1 = Dm[order[0], np.arange(n)]
-        d2 = Dm[order[1], np.arange(n)] if k > 1 else np.full(n, np.inf)
-        cur_cost = d1.sum()
-        best = (0.0, None, None)
-        for i in range(k):
-            base = np.where(order[0] == i, d2, d1)
-            cost = np.minimum(D, base[None, :]).sum(1)
-            cost[medoids] = np.inf
-            c = int(np.argmin(cost))
-            delta = cost[c] - cur_cost
-            if delta < best[0] - 1e-9:
-                best = (delta, i, c)
-        if best[1] is None:
-            break
-        medoids[best[1]] = best[2]
-
-    Dm = D[medoids]
-    labels = Dm.argmin(0)
-    return labels, float(Dm.min(0).sum())
-
-
-# from sense_discovery_clustering_ablation.py:run_clustering
 def run_clustering(method, X, k, seed):
-    if method in ("kmeans_lloyd", "kmeans_pp"):
-        init = "random" if method == "kmeans_lloyd" else "k-means++"
-        km = KMeans(n_clusters=k, init=init, n_init=10, random_state=seed).fit(X)
+    if method == "kmeans_pp":
+        km = KMeans(n_clusters=k, init="k-means++", n_init=10, random_state=seed).fit(X)
         return km.labels_, float(km.inertia_)
-
-    if method == "spherical_kmeans":
-        return spherical_kmeans(X, k, seed)
-
-    if method == "bisecting_kmeans":
-        if k == 1:
-            labels = np.zeros(len(X), dtype=int)
-            return labels, within_cluster_sse(X, labels)
-        bkm = BisectingKMeans(n_clusters=k, init="k-means++", n_init=10, random_state=seed).fit(X)
-        return bkm.labels_, float(bkm.inertia_)
-
-    if method == "gmm":
-        # diagonal covariance: full 512x512 covariances are ill-posed with ~1k samples
-        gmm = GaussianMixture(
-            n_components=k, covariance_type="diag", reg_covar=1e-5,
-            n_init=3, max_iter=500, random_state=seed,
-        ).fit(X)
-        return gmm.predict(X), float(-gmm.score(X) * len(X))
-
-    if method == "kmedoids_pam":
-        return kmedoids_pam(X, k)
 
     if k == 1:   # graph/hierarchical methods are degenerate at K=1
         labels = np.zeros(len(X), dtype=int)
@@ -226,7 +89,6 @@ def run_clustering(method, X, k, seed):
     return labels, within_cluster_sse(X, labels)
 
 
-# from sense_discovery_clustering_ablation.py:select_k_by_elbow (K range / fallback / plot title as parameters)
 def select_k_by_elbow(method, X, seed, out_dir, log, plot=True, k_range=None, fallback_k=None, homonym=""):
     k_range = list(K_RANGE if k_range is None else k_range)
     fallback_k = FALLBACK_K if fallback_k is None else fallback_k
@@ -262,7 +124,7 @@ def select_k_by_elbow(method, X, seed, out_dir, log, plot=True, k_range=None, fa
 # ============================================================
 
 def exemplar_paths(exemplar_dir, num_exemplars=_cfg.NUM_EXEMPLARS):
-    """First ``num_exemplars`` images of ``exemplar_dir`` in lexicographic order (mia_evaluation.py)."""
+    """First ``num_exemplars`` images of ``exemplar_dir`` in lexicographic order."""
     paths = sorted(p for e in ("*.jpg", "*.jpeg", "*.png")
                    for p in glob.glob(os.path.join(exemplar_dir, e)))[:num_exemplars]
     if not paths:
@@ -270,7 +132,6 @@ def exemplar_paths(exemplar_dir, num_exemplars=_cfg.NUM_EXEMPLARS):
     return paths
 
 
-# from mia_evaluation.py:suno_discover_forget_set (prototype block)
 @torch.no_grad()
 def build_prototype(model, transform, exemplar_dir, homonym, num_exemplars=_cfg.NUM_EXEMPLARS):
     """Eq. 4: c*_f = mean of the L2-normalised embeddings of the first M exemplars (not re-normalised).
@@ -284,8 +145,8 @@ def build_prototype(model, transform, exemplar_dir, homonym, num_exemplars=_cfg.
 
 def centroid_distances(X, labels, c_f, normalize=False):
     """Squared Euclidean distance d_k = ||c*_f - mu_k||^2 for every cluster (Eq. centroid_distance).
-    normalize=False: raw centroids and prototype (mia_evaluation.py); True: both L2-normalised
-    (k_overestimation.py convention). Returns (cluster ids, distances)."""
+    normalize=False: raw centroids and prototype (default); True: both L2-normalised
+    (Table 11 configs). Returns (cluster ids, distances)."""
     ids = np.unique(labels)
     mu = np.stack([X[labels == c].mean(0) for c in ids])
     if normalize:
@@ -294,11 +155,10 @@ def centroid_distances(X, labels, c_f, normalize=False):
     return ids, ((mu - c_f) ** 2).sum(1)
 
 
-# from k_overestimation.py:select (+ optional cap k_max)
 def select_forget_clusters(dist, rule="single", k_max=None):
     """Positions (into dist) of the forget clusters.
     single: argmin_k d_k (Eq. 5). gap: the r* closest clusters, r* = argmax_r d_(r+1) - d_(r) (Sec. 7.7).
-    k_max (optional) caps r*; None = no cap (original)."""
+    k_max (optional) caps r*; None = no cap (default)."""
     if rule == "single" or len(dist) < 2:
         return [int(np.argmin(dist))]
     if rule != "gap":
@@ -310,11 +170,9 @@ def select_forget_clusters(dist, rule="single", k_max=None):
     return sorted(int(c) for c in order[:r])
 
 
-# from k_overestimation.py:main (selection block: K-Means++ random_state 0 on float64, normalised centroids,
-# squared distance to the normalised prototype)
 def kover_select(X, proto, k, rule, random_state=0):
     """Selection of the over-estimated-K ablation. X: L2-normalised embeddings, proto: prototype (it is
-    re-normalised here, as count_of_k_ablation.get_fixed_exemplar_prototype does).
+    re-normalised here).
     Returns (labels, squared distances per cluster, selected cluster ids)."""
     proto = proto / np.linalg.norm(proto)
     lab = KMeans(n_clusters=k, init="k-means++", n_init=10, random_state=random_state).fit(X.astype(np.float64)).labels_
@@ -325,8 +183,8 @@ def kover_select(X, proto, k, rule, random_state=0):
 
 def _cluster_and_select(X, c_f, seed, log, method, k, k_range, fallback_k, rule, k_max, normalize_centroids):
     if normalize_centroids and k is not None and method == "kmeans_pp":
-        # over-estimated-K ablation: exact k_overestimation.py selection (float64 K-Means++, random_state 0
-        # independent of the seed); k_max (None in the original) caps r* afterwards
+        # over-estimated-K ablation (Table 11): float64 K-Means++, random_state 0 independent of the seed;
+        # k_max (default None) caps r* afterwards
         labels, dist, pos = kover_select(X, c_f, int(k), rule, random_state=0)
         if k_max is not None:
             pos = select_forget_clusters(dist, rule, k_max)
@@ -339,7 +197,6 @@ def _cluster_and_select(X, c_f, seed, log, method, k, k_range, fallback_k, rule,
     return k, labels, sel
 
 
-# from mia_evaluation.py:suno_discover_forget_set (constants -> parameters; optional K / gap rule)
 @torch.no_grad()
 def suno_discover_forget_set(model, ds, homonym_idx, forget_sense, transform, seed, log, homonym=None,
                              exemplar_dir=None, num_exemplars=_cfg.NUM_EXEMPLARS, method=_cfg.DISCOVERY_METHOD,
@@ -373,13 +230,12 @@ def suno_discover_forget_set(model, ds, homonym_idx, forget_sense, transform, se
     return forget, target, info
 
 
-# from mia_all_homonyms.py:discover (exemplars given as dataset indices)
 @torch.no_grad()
 def suno_discover_forget_set_from_indices(model, comb, homonym_idx, ex_idx, forget_s, seed, log,
                                           method=_cfg.DISCOVERY_METHOD, k=None, k_range=None, fallback_k=None,
                                           rule="single", k_max=None, normalize_centroids=False):
     """As suno_discover_forget_set, but the M exemplars are images of ``comb`` given by ``ex_idx``
-    (mia_all_homonyms.py: 5 random clean forget-sense test images). Returns (forget_idx, target_idx, info)."""
+    (e.g. 5 random clean forget-sense test images). Returns (forget_idx, target_idx, info)."""
     model.eval()
     X = F.normalize(image_embeddings(model, comb, homonym_idx), dim=-1).numpy()
     c_f = F.normalize(image_embeddings(model, comb, ex_idx), dim=-1).numpy().mean(0)
@@ -396,7 +252,6 @@ def suno_discover_forget_set_from_indices(model, comb, homonym_idx, ex_idx, forg
     return df, dt, info
 
 
-# from mia_all_homonyms.py:main (exemplar sampling block)
 def sample_exemplar_indices(ds, candidates, senses, seed, n_ex=_cfg.NUM_EXEMPLARS):
     """M random exemplars per sense drawn from ``candidates`` (indices into ds, e.g. clean test images),
     RNG 1234 + seed, senses visited in the given order. Returns {sense: sorted index array}."""
@@ -412,7 +267,6 @@ def sample_exemplar_indices(ds, candidates, senses, seed, n_ex=_cfg.NUM_EXEMPLAR
 # CLUSTERING-ABLATION DISCOVERY (with post-hoc cluster metrics)
 # ============================================================
 
-# from sense_discovery_clustering_ablation.py:extract_image_embeddings
 @torch.no_grad()
 def extract_image_embeddings(model, dataset, indices, batch=128, num_workers=4):
     model.eval()
@@ -424,7 +278,6 @@ def extract_image_embeddings(model, dataset, indices, batch=128, num_workers=4):
     return F.normalize(torch.cat(feats), dim=-1).numpy()
 
 
-# from sense_discovery_clustering_ablation.py:exemplar_prototype
 @torch.no_grad()
 def exemplar_prototype(model, transform, num_exemplars, exemplar_dir, prompt):
     """Eq. 4: c*_f = mean of L2-normalised exemplar embeddings."""
@@ -440,7 +293,6 @@ def exemplar_prototype(model, transform, num_exemplars, exemplar_dir, prompt):
     return z.mean(0), len(paths)
 
 
-# from sense_discovery_clustering_ablation.py:discover_senses (dataset attributes / constants -> parameters)
 def discover_senses(method, model, train_ds, transform, seed, out_dir, log, plot, homonym, forget_sense,
                     exemplar_dir, num_exemplars=_cfg.NUM_EXEMPLARS, k_range=None, fallback_k=None):
     homonym_ids = {train_ds.class_to_idx[c] for c in train_ds.classes if c.split("_")[0] == homonym}

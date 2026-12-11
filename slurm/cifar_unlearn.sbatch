@@ -24,7 +24,7 @@ set -u
 D=${SLURM_SUBMIT_DIR:-$(pwd)}
 PY=${PY:-python}
 SCRIPT=$D/slurm/cifar_unlearn.sbatch
-export SUNO_CIFAR_ROOT=${SUNO_CIFAR_ROOT:-$D/cifar_data} OMP_NUM_THREADS=2
+export SUNO_CIFAR_ROOT=${SUNO_CIFAR_ROOT:-$D/data/cifar100} OMP_NUM_THREADS=2
 EXTRA=""; [ "${SMOKE:-0}" = 1 ] && EXTRA="--smoke"
 
 if [ "${1:-}" = "--node" ]; then      # ---- one node: one worker per GPU of this node ----

@@ -1,15 +1,15 @@
 """
 CLIP + LoRA model helpers.
 
-The defaults reproduce the original code exactly: OpenAI ``clip.load("ViT-B/32")``, HF peft LoRA with
+Defaults: OpenAI ``clip.load("ViT-B/32")``, HF peft LoRA with
 r=8, lora_alpha=16, dropout 0.1, target_modules ["c_fc", "c_proj"] (MLP layers only), applied to both the
 vision tower (``clip_model.visual``) and the text transformer (``clip_model.transformer``).
 
-Options (all default to the original behaviour):
+Options:
   * rank / alpha / dropout / target_modules  (LoRA-rank and placement ablations)
   * vision_blocks = "early" | "late" | [ids]  LoRA only in those ViT residual blocks of the vision tower
                     (early = first half, late = second half; via a peft regex on the module names)
-  * backbone "RN50"  (resnet_backbone.py): vision LoRA on the 3 convolutions of every Bottleneck block,
+  * backbone "RN50"  (App. D): vision LoRA on the 3 convolutions of every Bottleneck block,
                     text LoRA unchanged, BatchNorm kept in eval mode during training.
 
 ``fresh_model()`` builds a model with the settings of the last :func:`configure_model` call.
@@ -26,7 +26,7 @@ from . import config as _cfg
 from .data import coarse_prompts
 from .utils import DEVICE, loader
 
-RN50_VISION_TARGETS = r"layer\d\.\d+\.conv[123]"      # peft: re.fullmatch on module names (resnet_backbone.py)
+RN50_VISION_TARGETS = r"layer\d\.\d+\.conv[123]"      # peft: re.fullmatch on module names
 
 MODEL_CFG = {
     "backbone": _cfg.BACKBONE,
@@ -43,8 +43,7 @@ def configure_model(backbone=_cfg.BACKBONE, lora_r=_cfg.LORA_R, lora_alpha=_cfg.
                     lora_dropout=_cfg.LORA_DROPOUT, target_modules=None, vision_blocks=None,
                     vision_target_modules=None):
     """Set the backbone / LoRA settings used by fresh_model() (and therefore by every Stage-1 and
-    unlearning function). For backbone 'RN50' BatchNorm layers are frozen in eval mode, as in
-    resnet_backbone.py."""
+    unlearning function). For backbone 'RN50' BatchNorm layers are frozen in eval mode."""
     MODEL_CFG.update(backbone=backbone, lora_r=int(lora_r), lora_alpha=lora_alpha,
                      lora_dropout=float(lora_dropout),
                      target_modules=list(target_modules) if target_modules is not None
@@ -58,16 +57,14 @@ def configure_model(backbone=_cfg.BACKBONE, lora_r=_cfg.LORA_R, lora_alpha=_cfg.
 
 
 # ============================================================
-# CLIP + LoRA (PAPERWORK/utils.py, PAPERWORK/lora.py)
+# CLIP + LoRA
 # ============================================================
 
-# from PAPERWORK/utils.py:load_clip (backbone configurable; resnet_backbone.py:load_clip_rn50)
 def load_clip(device, backbone=None):
     model, preprocess = clip.load(backbone or MODEL_CFG["backbone"], device=device)
     return model, preprocess
 
 
-# from PAPERWORK/utils.py:encode_with_grad
 def encode_with_grad(model, images, texts, device, freeze_text=False):
     """Encodes images and text with optional text gradient freezing."""
     images = images.to(device)
@@ -87,7 +84,6 @@ def encode_with_grad(model, images, texts, device, freeze_text=False):
     return z_img, z_txt
 
 
-# from PAPERWORK/utils.py:encode_no_grad
 def encode_no_grad(model, images, texts, device):
     """Utility for inference/evaluation."""
     with torch.no_grad():
@@ -110,11 +106,10 @@ def _vision_block_regex(block_ids, target_modules):
     return rf"transformer\.resblocks\.({blocks})\.mlp\.({mods})"
 
 
-# from PAPERWORK/lora.py:apply_lora (rank / alpha / dropout / targets / blocks / backbone configurable)
 def apply_lora(clip_model, r=None, lora_alpha=None, lora_dropout=None, target_modules=None,
                vision_blocks="__cfg__", backbone=None, vision_target_modules="__cfg__"):
     """Applies LoRA to both the Vision and Text encoders.
-    vision_target_modules (None = target_modules, the original) changes only the ViT vision-tower LoRA
+    vision_target_modules (None = target_modules, the default) changes only the ViT vision-tower LoRA
     (placement ablation, Table E4); the text LoRA always uses target_modules."""
     r = MODEL_CFG["lora_r"] if r is None else r
     lora_alpha = MODEL_CFG["lora_alpha"] if lora_alpha is None else lora_alpha
@@ -133,7 +128,7 @@ def apply_lora(clip_model, r=None, lora_alpha=None, lora_dropout=None, target_mo
         bias="none",
     )
     if backbone.upper().startswith("RN"):
-        # from resnet_backbone.py:apply_lora_rn50 -- the ViT targets would only hit the attention-pool c_proj,
+        # RN50: the ViT targets would only hit the attention-pool c_proj,
         # whose weights CLIP reads directly, so LoRA goes on the Bottleneck convolutions instead.
         vision_config = LoraConfig(r=r, lora_alpha=lora_alpha, target_modules=RN50_VISION_TARGETS,
                                    lora_dropout=lora_dropout, bias="none")
@@ -160,7 +155,6 @@ def apply_lora(clip_model, r=None, lora_alpha=None, lora_dropout=None, target_mo
     return clip_model
 
 
-# from PAPERWORK/lora.py:set_trainable_stage
 def set_trainable_stage(clip_model, train_vision_lora, train_text_lora):
     """Strictly controls which LoRA weights are updated."""
     # First, freeze everything
@@ -180,29 +174,25 @@ def set_trainable_stage(clip_model, train_vision_lora, train_text_lora):
                 param.requires_grad = True
 
 
-# from PAPERWORK/lora.py:get_trainable_parameters
 def get_trainable_parameters(clip_model):
     return [param for param in clip_model.parameters() if param.requires_grad]
 
 
 # ============================================================
-# MODEL HELPERS (mia_evaluation.py)
+# MODEL HELPERS
 # ============================================================
 
-# from mia_evaluation.py:fresh_model
 def fresh_model():
     m, _ = load_clip(DEVICE)
     return apply_lora(m).to(DEVICE)
 
 
-# from mia_evaluation.py:model_from_state
 def model_from_state(state):
     m = fresh_model()
     m.load_state_dict(state)
     return m
 
 
-# from mia_evaluation.py:_teacher
 def make_teacher(model):
     t = copy.deepcopy(model).eval()
     for p in t.parameters():
@@ -210,10 +200,6 @@ def make_teacher(model):
     return t
 
 
-_teacher = make_teacher          # original name
-
-
-# from mia_evaluation.py:text_gallery
 @torch.no_grad()
 def text_gallery(model, ds):
     model.eval()   # deterministic: LoRA dropout off (training loops re-enable train())
@@ -221,7 +207,6 @@ def text_gallery(model, ds):
     return z.float()
 
 
-# from mia_evaluation.py:image_embeddings
 @torch.no_grad()
 def image_embeddings(model, ds, idx, batch=256):
     model.eval()
@@ -233,21 +218,19 @@ def image_embeddings(model, ds, idx, batch=256):
 
 
 # ============================================================
-# RN50 SUPPORT (resnet_backbone.py)
+# RN50 SUPPORT (App. D)
 # ============================================================
 
-# from resnet_backbone.py:_bn_always_eval
 def _bn_always_eval(self, mode=True):
     return torch.nn.Module.train(self, False)
 
 
 def freeze_batchnorm():
-    """resnet_backbone.py:main -- keep every BatchNorm in eval mode (frozen running statistics), otherwise
+    """Keep every BatchNorm in eval mode (frozen running statistics), otherwise
     forget-only batches would overwrite the running statistics of every class. Global monkey-patch."""
     torch.nn.modules.batchnorm._BatchNorm.train = _bn_always_eval
 
 
-# from resnet_backbone.py:check_lora_is_active
 def check_lora_is_active(log=print):
     """Assert that perturbing the image LoRA changes the image embedding (start-up check for RN50)."""
     m = fresh_model()
@@ -267,10 +250,3 @@ def check_lora_is_active(log=print):
         f"perturbation changes embedding by {diff:.4f}")
     assert n > 0 and diff > 1e-3, "image LoRA has no effect on the image embedding"
     del m
-
-
-def count_lora_parameters(model):
-    """(vision, text) number of LoRA parameters."""
-    v = sum(p.numel() for n, p in model.visual.named_parameters() if "lora_" in n)
-    t = sum(p.numel() for n, p in model.transformer.named_parameters() if "lora_" in n)
-    return v, t

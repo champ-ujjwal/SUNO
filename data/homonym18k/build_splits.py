@@ -12,10 +12,9 @@ Three sub-commands:
              that are not found are reported. Use verify_dataset.py afterwards.
 
   split      Build a NEW split from freshly scraped images (collect_dataset.py layout <raw>/<homonym>/<sense>/).
-             500 train / 100 test per sense, random with seed 42 as in the original prepare_homonym_data.py.
-             The original script shuffled an unsorted os.listdir() order, so its split cannot be reproduced;
-             here the file list is sorted first, which makes the new split deterministic. A re-scrape gives
-             different images, so results on such a split are NOT comparable digit-for-digit with the paper.
+             500 train / 100 test per sense: the sorted file list is shuffled with seed 42 (deterministic).
+             A re-scrape gives different images, so results on such a split are NOT comparable digit-for-digit
+             with the paper.
 
   exemplars  Copy the hand-picked apple forget exemplars (exemplars.json) from a data root into
              <exemplar_root>/<sense>/<file>, the layout expected by SUNO_EXEMPLAR_ROOT.
@@ -23,9 +22,9 @@ Three sub-commands:
 Only the standard library is used.
 
 Examples:
-    python build_splits.py match --pool /path/to/original_images --out $SUNO_DATA_ROOT
-    python build_splits.py split --raw raw_images --out my_homonym18k
-    python build_splits.py exemplars --data-root $SUNO_DATA_ROOT --out $SUNO_EXEMPLAR_ROOT
+    python data/homonym18k/build_splits.py match --pool /path/to/original_images --out $SUNO_DATA_ROOT
+    python data/homonym18k/build_splits.py split --raw raw_images --out $SUNO_DATA_ROOT
+    python data/homonym18k/build_splits.py exemplars --data-root $SUNO_DATA_ROOT --out $SUNO_EXEMPLAR_ROOT
 """
 
 import argparse
@@ -38,7 +37,7 @@ import shutil
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 IMAGE_EXTENSIONS = (".jpg", ".jpeg", ".png", ".bmp", ".webp")
-SEED = 42            # prepare_homonym_data.py
+SEED = 42
 TRAIN_COUNT = 500
 TEST_COUNT = 100
 DEFAULT_EXCLUDE = ["bat_baseball"]   # not part of the released benchmark

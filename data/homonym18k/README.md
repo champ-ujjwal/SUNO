@@ -1,8 +1,9 @@
 # Homonym18K
 
 Homonym18K contains 15 homonyms with two senses each (30 senses), with 500 training and 100 test images per
-sense. Every image is paired with the coarse prompt `"a photo of <homonym>"`; the sense label is used only for
-evaluation.
+sense (bat_cricket has 99 test images), 17,999 images in total. Every image is paired with the coarse prompt
+`"a photo of <homonym>"`. Sense labels are used only to pick SUNO's M forget exemplars, for the ground-truth
+partition of SUNO-P, and for evaluation.
 
 | Homonym | Senses | Homonym | Senses |
 |---|---|---|---|
@@ -33,6 +34,7 @@ The images are not distributed with the code. This folder contains the tools to 
 ```bash
 pip install apify-client requests
 export APIFY_TOKEN=<your Apify API token>
+export SUNO_DATA_ROOT=data/homonym18k/images SUNO_EXEMPLAR_ROOT=data/forget_exemplars
 
 # 1. download (up to 600 images per sense, resized to 224x224)
 python data/homonym18k/collect_dataset.py --out raw_images

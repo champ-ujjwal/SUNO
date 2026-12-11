@@ -1,7 +1,7 @@
 """
 Numbers printed in the paper, for side-by-side comparison in the results files (standard library only).
 
-Transcribed from the paper text (Tables 1-4, 6, C2 and D3). Values are accuracies in [0, 1]. They are written
+Transcribed from the paper text (Tables 1, 3, 4, 6 and D3). Values are accuracies in [0, 1]. They are written
 next to the reproduced numbers in results.json; they are never used by any computation.
 """
 
@@ -10,13 +10,6 @@ TABLE1 = {
     "ga": (0.002, 0.040, 0.071), "graddiff": (0.030, 0.445, 0.744), "kl": (0.025, 0.442, 0.753),
     "fisher": (0.504, 0.730, 0.753), "emmn": (0.027, 0.443, 0.744), "cliperase": (0.000, 0.763, 0.932),
     "suno_p": (0.000, 0.933, 0.938), "suno": (0.000, 0.932, 0.938),
-}
-
-# Table 2: CIFAR-100 class-level unlearning (A_vf, A_vg), averaged over all 100 forget classes.
-# Single-sense task: there is no target-retain set, so SUNO and SUNO-P coincide.
-TABLE2 = {
-    "ga": (0.000, 0.010), "graddiff": (0.000, 0.664), "kl": (0.000, 0.666), "fisher": (0.207, 0.814),
-    "emmn": (0.197, 0.830), "cliperase": (0.000, 0.821), "suno_p": (0.000, 0.835), "suno": (0.000, 0.835),
 }
 
 # Table 3: synthetic 'reptile' (forget snake): snake, crocodile, dinosaur, lizard, turtle, Acc (95 classes)
@@ -60,12 +53,4 @@ TABLE6 = {
     "kl": (0.003, 0.307, 0.870, 0.607, 0.805), "fisher": (0.501, 0.450, 0.850, 0.663, 0.741),
     "emmn": (0.016, 0.285, 0.831, 0.576, 0.788), "cliperase": (0.000, 0.017, 0.045, 0.032, 0.908),
     "suno_p": (0.000, 0.017, 0.034, 0.026, 0.950), "suno": (0.000, 0.017, 0.029, 0.023, 0.954),
-}
-
-# Table C2: ElephantAndWhale (SUNO). Rows whale / elephant / Acc (98 classes);
-# columns pre-trained CLIP, fine-tuned (Stage 1), SUNO forget whale, SUNO forget elephant.
-TABLEC2 = {
-    "whale": (0.19, 0.53, 0.00, 0.53),
-    "elephant": (0.49, 0.71, 0.72, 0.00),
-    "A_g": (0.60, 0.76, 0.73, 0.74),
 }

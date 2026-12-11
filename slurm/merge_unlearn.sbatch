@@ -21,7 +21,7 @@
 set -u
 D=${SLURM_SUBMIT_DIR:-$(pwd)}
 PY=${PY:-python}
-export SUNO_CIFAR_ROOT=${SUNO_CIFAR_ROOT:-$D/cifar_data} OMP_NUM_THREADS=4
+export SUNO_CIFAR_ROOT=${SUNO_CIFAR_ROOT:-$D/data/cifar100} OMP_NUM_THREADS=4
 hostname; nvidia-smi -L
 $PY $D/scripts/merge_unlearn.py --classes ${MERGE:-elephant whale} ${LABEL:+--label "$LABEL"} ${FORGET:+--forget $FORGET} \
     --seeds ${SEEDS:-0} --s1_epochs ${S1_EPOCHS:-1} --lambda_m ${LAMBDA_M:-40} $([ "${SMOKE:-0}" = 1 ] && echo --smoke)

@@ -1,8 +1,4 @@
-# Paper: Section 7.7, Table 11 (gap-based forget-cluster selection under an over-estimated number of clusters K-bar).
-# Changed parameters: discovery.k = 2 (fixed K-bar instead of the elbow), discovery.rule = single
-# (single = nearest cluster, Eq. 5; gap = the r* closest clusters, r* at the largest gap of the sorted d_k, Eq. D4).
-# Selection as in the original k_overestimation code: K-Means++, L2-normalised centroids and prototype
-# (discovery.normalize_centroids = true), squared distances. apple, forget apple_fruit, M = 5; SUNO unlearning.
+# Paper: Sec. 7.7, Table 11. K-bar = 2, rule = single (L2-normalised centroids); apple, forget apple_fruit, SUNO.
 base: ../../main/table1_homonym18k.yaml
 experiment: ablation_gap_k2_single
 output_dir: ablations/gap_selection/k2_single
@@ -11,8 +7,6 @@ directions: [apple_fruit]
 methods: [suno]
 exemplar_source: folder
 discovery:
-  method: kmeans_pp
   k: 2
   rule: single
-  k_max: null
   normalize_centroids: true

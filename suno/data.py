@@ -3,12 +3,12 @@ Datasets and the image transform.
 
 * HomonymDataset : one folder per sense (``<root>/<homonym>_<sense>/*.jpg``); every image is paired with
                    its coarse prompt "a photo of <homonym>" (homonym setting). ``exclude_classes`` drops
-                   whole sense folders (bat_baseball is excluded everywhere).
+                   whole sense folders (config key data.exclude_classes).
 * Cifar100       : CIFAR-100 with the same interface (prompt "a photo of <class>", 100-way gallery).
 * MergedCifar100 : CIFAR-100 with several classes merged under one text label (synthetic homonyms,
                    App. C: ElephantAndWhale, reptile).
-* make_transform : Resize((224, 224)) + ToTensor + Normalize with the rounded CLIP mean/std, exactly
-                   as in the original scripts (not CLIP's own resize + center-crop preprocess).
+* make_transform : Resize((224, 224)) + ToTensor + Normalize with the rounded CLIP mean/std
+                   (not CLIP's own resize + center-crop preprocess).
 """
 
 import copy
@@ -23,7 +23,7 @@ from . import config as _cfg
 
 
 def make_transform(image_size=_cfg.IMAGE_SIZE, mean=_cfg.NORM_MEAN, std=_cfg.NORM_STD):
-    """Transform of mia_evaluation.py:main (and every script importing it)."""
+    """Resize((224, 224)) + ToTensor + Normalize (rounded CLIP mean/std)."""
     return transforms.Compose([
         transforms.Resize((image_size, image_size)), transforms.ToTensor(),
         transforms.Normalize(tuple(mean), tuple(std)),
@@ -46,7 +46,6 @@ class _ImageFolderExcluding(ImageFolder):
         return classes, {c: i for i, c in enumerate(classes)}
 
 
-# from mia_evaluation.py:HomonymDataset (+ exclude_classes, as mia_all_homonyms.py:EXCLUDE)
 class HomonymDataset(Dataset):
     """Every image is paired with its coarse prompt 'a photo of <coarse>' (homonym setting)."""
 
@@ -88,12 +87,10 @@ def homonym_datasets(cfg, transform=None):
     return train_ds, test_ds
 
 
-# from mia_evaluation.py:coarse_prompts
 def coarse_prompts(ds):
     return [f"a photo of {c}" for c in ds.coarse_names]
 
 
-# from mia_shadow.py:concat_datasets
 def concat_datasets(train_ds, test_ds):
     """One HomonymDataset holding train then test images (index i<Ntr -> train, else test)."""
     c = copy.copy(train_ds)
@@ -113,7 +110,6 @@ def _cifar_root(root):
     return root
 
 
-# from cifar100_class_unlearning.py:Cifar100 (root from config, download=True)
 class Cifar100(Dataset):
     """Same interface as HomonymDataset (classes, targets, coarse_*, idx_of, (img, prompt, y))."""
 

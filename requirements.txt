@@ -1,5 +1,5 @@
-# SUNO reproducibility package - pinned versions of the environment the paper results were produced in
-# (Python 3.10.19, CUDA 11.8). Only packages that the release code imports are listed.
+# SUNO - pinned versions of the environment the paper results were produced in
+# (Python 3.10.19, CUDA 11.8). Only packages that the code imports are listed.
 #
 # PyTorch with CUDA 11.8 wheels comes from the PyTorch index, e.g.
 #   pip install --index-url https://download.pytorch.org/whl/cu118 torch==2.7.1+cu118 torchvision==0.22.1+cu118

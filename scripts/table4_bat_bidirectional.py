@@ -3,9 +3,9 @@
 Paper Table 4: bidirectional homonym unlearning on bat.
 
 Left: forget bat_animal (target-retain bat_cricket, the paper's "bat sport"); right: forget bat_cricket (target-retain
-bat_animal). Global retain = the other 14 homonyms (bat_baseball excluded everywhere). All methods
+bat_animal). Global retain = the other 14 homonyms. All methods
 start from the same Stage-1 model; SUNO uses M = 5 random training images of the forget sense as exemplars
-(the RN50 config: the first 5 sorted training images, as resnet_bat_accuracy.py).
+(the RN50 config: the first 5 sorted training images).
 
     python scripts/table4_bat_bidirectional.py
     python scripts/table4_bat_bidirectional.py --seeds 0 1 2

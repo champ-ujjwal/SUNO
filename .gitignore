@@ -4,6 +4,7 @@ __pycache__/
 *.out
 logs/
 outputs/
-outputs_*/
-cifar_data/
+raw_images/
 data/homonym18k/images/
+data/forget_exemplars/
+data/cifar100/cifar-100-python*

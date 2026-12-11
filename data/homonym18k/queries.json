@@ -1,5 +1,5 @@
 {
- "description": "Google-Images search queries per sense, recovered from the original collect_dataset.py. The original script kept one QUERIES dict per homonym and commented out all but the one being downloaded, so every sense has several query lists ('variants', in file order; usually a short first draft and a longer final list). Which variant produced the released images was not recorded; collect_dataset.py uses the LAST variant by default (--variant last). Queries for the homonym 'court' (court_legal, court_sports) are not in the original script and could not be recovered.",
+ "description": "Google-Images search queries per sense for collect_dataset.py. A sense may have several query lists ('variants'); collect_dataset.py uses the last one by default (--variant last).",
  "scraper": {
   "service": "Apify",
   "actor": "damilo/google-images-scraper",
@@ -27,15 +27,6 @@
   " candid real world photo",
   " natural lighting",
   " in a typical environment"
- ],
- "fill_suffixes_earlier_version": [
-  " hd",
-  " high quality",
-  " stock photo",
-  " close up"
- ],
- "excluded_from_experiments": [
-  "bat/baseball"
  ],
  "missing_senses": [
   "court/legal",
@@ -241,36 +232,6 @@
       "bat colony in limestone cave nature",
       "fruit bat eating in tree canopy",
       "bat silhouette against moonlight"
-     ]
-    }
-   ]
-  },
-  "bat/baseball": {
-   "dataset_folder": "bat_baseball",
-   "homonym": "bat",
-   "sense": "baseball",
-   "used_in_experiments": false,
-   "variants": [
-    {
-     "block": 12,
-     "source_line": 398,
-     "active_in_original_script": true,
-     "queries": [
-      "baseball bat isolated on white background",
-      "single baseball bat product photography",
-      "wooden baseball bat studio photograph",
-      "baseball bat side profile isolated",
-      "professional baseball bat catalog image",
-      "baseball bat barrel macro photography",
-      "baseball bat knob detail close up",
-      "baseball bat grip handle close up",
-      "wooden baseball bat texture detail",
-      "aluminum baseball bat product photograph",
-      "cylindrical baseball bat side view",
-      "rounded barrel baseball bat studio image",
-      "baseball bat tapered handle detail",
-      "unused baseball bat clean background",
-      "baseball bat centered object photography"
      ]
     }
    ]

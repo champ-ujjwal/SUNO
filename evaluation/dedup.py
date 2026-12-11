@@ -1,5 +1,5 @@
 """
-Data hygiene for membership inference (mia_evaluation.py:build_clean_pools).
+Data hygiene for membership inference.
 
 An image is eligible for MIA evaluation (member or non-member) only if it has no exact copy (md5) and no near
 duplicate (cosine >= 0.95 between pre-trained CLIP image embeddings) anywhere else in train U test, and it is not
@@ -23,7 +23,6 @@ from suno.utils import DEVICE
 NEAR_DUP_COS = 0.95
 
 
-# from mia_evaluation.py:md5
 def md5(path):
     h = hashlib.md5()
     with open(path, "rb") as f:
@@ -31,9 +30,7 @@ def md5(path):
     return h.hexdigest()
 
 
-# from mia_evaluation.py:build_clean_pools
-#   EXEMPLAR_DIR.format(sense=f"{HOMONYM}_*") -> ``exemplar_glob`` (a glob of exemplar folders, e.g.
-#   "<exemplar_root>/apple_*"; None = no exemplar files, as mia_all_homonyms.py), NEAR_DUP_COS -> argument.
+# exemplar_glob: glob of exemplar folders (e.g. "<exemplar_root>/apple_*"); None = no exemplar files.
 def build_clean_pools(train_ds, test_ds, train_sub, test_sub, out_dir, log, exemplar_glob=None,
                       near_dup_cos=NEAR_DUP_COS):
     """Returns boolean masks (over train_sub / test_sub) of samples safe for MIA."""

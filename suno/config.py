@@ -1,9 +1,7 @@
 """
-Configuration for the SUNO reproducibility package.
+Configuration: defaults, YAML/JSON loading and path helpers.
 
-Defaults are the constants of the consolidated research code (mia_evaluation.py,
-sense_discovery_clustering_ablation.py, PAPERWORK/lora.py). Experiment YAML files only
-override what differs; every key that is not set keeps the value below.
+Experiment YAML files only override what differs; every key that is not set keeps the value below.
 
 Paths are never hard-coded. They come, in increasing priority, from
     1. the built-in relative fallbacks below,
@@ -29,36 +27,36 @@ except ImportError:          # pragma: no cover - PyYAML is in requirements; JSO
     yaml = None
 
 # ============================================================
-# CONSTANTS OF THE ORIGINAL CODE (module-level, used as keyword defaults)
+# DEFAULT CONSTANTS (module-level, used as keyword defaults)
 # ============================================================
 
-# CLIP backbone + LoRA (PAPERWORK/lora.py, PAPERWORK/utils.py)
+# CLIP backbone + LoRA
 BACKBONE = "ViT-B/32"
 LORA_R = 8
 LORA_ALPHA = 16
 LORA_DROPOUT = 0.1
 LORA_TARGET_MODULES = ["c_fc", "c_proj"]
 
-# Image transform (mia_evaluation.py main): Resize((224, 224)) + rounded CLIP mean/std
+# Image transform: Resize((224, 224)) + rounded CLIP mean/std
 IMAGE_SIZE = 224
 NORM_MEAN = (0.481, 0.457, 0.408)
 NORM_STD = (0.268, 0.261, 0.275)
 
-# Stage 1 (alignment), mia_evaluation.py
+# Stage 1 (alignment)
 STAGE1_EPOCHS = 1
 STAGE1_LR = 1e-5
 STAGE1_BATCH = 32
 # Synthetic-homonym Stage 1 (App. C.1): L_CLIP + lambda_m * L_ref; lambda_m = 40
 STAGE1_LAMBDA_M = 40.0
 
-# SUNO (Eq. 9), mia_evaluation.py
+# SUNO (Eq. 9)
 SUNO_EPOCHS = 17
 SUNO_LR = 5e-5
 SUNO_BATCH = 32
 LAMBDA_F, LAMBDA_T, LAMBDA_G = 1.0, 5.0, 3.0
 SUNO_GRAD_CLIP = 1.0
 
-# Sense discovery, mia_evaluation.py / sense_discovery_clustering_ablation.py
+# Sense discovery
 NUM_EXEMPLARS = 5
 K_RANGE = list(range(1, 9))              # K = 1..8
 FALLBACK_K = 2                           # used only if no elbow is detected
@@ -98,8 +96,8 @@ DEFAULTS = {
         "lora_alpha": LORA_ALPHA,
         "lora_dropout": LORA_DROPOUT,
         "target_modules": list(LORA_TARGET_MODULES),
-        "vision_blocks": None,            # None = all blocks (original); "early" | "late" | [block ids]
-        "vision_target_modules": None,    # None = target_modules (original); else vision-tower LoRA modules only
+        "vision_blocks": None,            # None = all blocks (default); "early" | "late" | [block ids]
+        "vision_target_modules": None,    # None = target_modules (default); else vision-tower LoRA modules only
     },
     "stage1": {                           # -> suno.stage1.train_stage1 / get_stage1
         "epochs": STAGE1_EPOCHS,
@@ -129,7 +127,7 @@ DEFAULTS = {
         "k": None,                        # None = elbow; an int forces K (over-estimated-K ablation)
         "rule": "single",                 # "single" (Eq. 5) | "gap" (Sec. 7.7)
         "k_max": None,                    # optional cap on the number of forget clusters (gap rule)
-        "normalize_centroids": False,     # True = k_overestimation.py convention
+        "normalize_centroids": False,     # True = L2-normalised centroids and prototype (Table 11)
     },
     # Baselines (Appendix B; implemented in baselines/, not here)
     "baselines": {

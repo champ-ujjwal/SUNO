@@ -1,20 +1,10 @@
-# Paper Tables 5-6 (Sec. 6.5): forgetting the word or the concept? Paraphrase text-to-image retrieval on apple.
-# Table 5 = the held-out paraphrases of apple_fruit (evaluation/queries_apple.json: 7 with "apple" (Q_w),
-# 8 without (Q_w/o); the apple_company paraphrases are used for the reverse direction).
-# Table 6 = forget apple_fruit: A_f, F-mAP on Q_w, Q_w/o and all queries, A_t; mean over seeds 0, 1, 2.
-# Gallery = every test image. Both forget directions are run (retrieval_eval.py); the detailed both-direction
-# table (P@10 / P@50, target-sense queries) is also written.
-# Script: scripts/table5_6_retrieval.py
+# Paper: Sec. 6.5, Tables 5-6. Paraphrase text-to-image retrieval on apple (evaluation/queries_apple.json), seeds 0-2.
 base: table1_homonym18k.yaml
 experiment: table5_6_retrieval
 output_dir: table5_6_retrieval
 homonyms: [apple]
 directions: [apple_fruit, apple_company]
-methods: [original, ga, graddiff, kl, fisher, emmn, cliperase, suno_p, suno]
 exemplar_source: folder                    # $SUNO_EXEMPLAR_ROOT/apple_{fruit,company}, first 5 sorted files
 evaluation:
   mode: retrieval
-retrieval:
-  queries: null                            # null = evaluation/queries_apple.json
-  table6_direction: apple_fruit
 seeds: [0, 1, 2]

@@ -4,8 +4,8 @@ KL Minimization, App. B.2: forgetting objective + KL(p_orig || p_new) on retain 
     L = L_forget(D_f) + coeff * KL( p_orig(. | x_r) || p_new(. | x_r) )        x_r from D_t U D_g
     p(. | x) = softmax(100 * z(x) @ T_gallery^T)   over the coarse-prompt gallery
 
-p_orig = frozen Stage-1 (starting) model; KL averaged over the batch ('batchmean'). coeff = 1.0 (value
-of the existing code). AdamW lr 5e-4, 5 epochs, batch 16.
+p_orig = frozen Stage-1 (starting) model; KL averaged over the batch ('batchmean'). coeff = 1.0.
+AdamW lr 5e-4, 5 epochs, batch 16.
 """
 
 import torch

@@ -11,11 +11,9 @@ Loss on every step (one forget batch from D_f, one retain batch from D_t U D_g, 
 
 LoRA on BOTH towers is trained (original CLIPErase design, paper Sec. 5.2 / App. B.1).
 Defaults = App. B.1: 15 epochs, AdamW lr 5e-5, batch 16, T = 0.07, l_rm = 1, l_fm = 1, l_cm = 0.1
-(cfg['baselines']['cliperase']). The loss code is mia_evaluation.py:run_cliperase unchanged; only the
-number of epochs (5 -> 15) and the optimiser (Adam -> AdamW) differ from that function, and both are
-config values ('epochs', 'optimizer': 'adamw' | 'adam').
+(cfg['baselines']['cliperase']; optimiser key 'optimizer': 'adamw' (default) | 'adam').
 
-Seeding follows mia_evaluation.py:main: the caller calls suno.utils.set_seed(seed) before building the
+Seeding: the caller calls suno.utils.set_seed(seed) before building the
 model; seed is used here only for the data order.
 """
 
@@ -27,21 +25,18 @@ from suno.model import encode_no_grad, encode_with_grad, get_trainable_parameter
 from suno.utils import DEVICE, cycle, limited, loader
 
 
-# from mia_evaluation.py:_clip_contrastive
 def _clip_contrastive(zi, zt, temp):
     logits = zi @ zt.T / temp
     lab = torch.arange(len(zi), device=logits.device)
     return (F.cross_entropy(logits, lab) + F.cross_entropy(logits.T, lab)) / 2
 
 
-# from mia_evaluation.py:_kl_consistency
 def _kl_consistency(si, st, ti, tt, temp):
     kl_i = F.kl_div(F.log_softmax(si @ st.T / temp, -1), F.softmax(ti @ tt.T / temp, -1), reduction="batchmean")
     kl_t = F.kl_div(F.log_softmax(st @ si.T / temp, -1), F.softmax(tt @ ti.T / temp, -1), reduction="batchmean")
     return kl_i + kl_t
 
 
-# from mia_evaluation.py:run_cliperase (BASELINE_CFG -> cfg; optimiser from cfg, default AdamW; returns model)
 def run_cliperase(model, ds, forget_idx, retain_idx, cfg=None, seed=0):
     """CLIPErase reimplementation with the shared coarse homonym prompt (homonym setting).
     Trains ``model`` in place and returns it. retain_idx = D_t U D_g (all training images not in D_f)."""

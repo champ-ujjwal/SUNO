@@ -3,8 +3,8 @@ EMMN, App. B.2: forgetting objective + noise-consistency regulariser on retain d
 
     L = L_forget(D_f) + coeff * 1/B sum_i ||z(x_r_i + s * eps_i) - z(x_r_i)||_2^2,   eps ~ N(0, I)
 
-x_r from D_t U D_g; the noise is added to the normalised input tensor (s = noise_std = 0.05, value of the
-existing code); both embeddings come from the model being trained (gradients through both). coeff = 1.0.
+x_r from D_t U D_g; the noise is added to the normalised input tensor (s = noise_std = 0.05);
+both embeddings come from the model being trained (gradients through both). coeff = 1.0.
 AdamW lr 5e-4, 5 epochs, batch 16.
 """
 

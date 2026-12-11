@@ -2,13 +2,12 @@
 Check a local copy of Homonym18K against the released file lists.
 
 For every row of splits/train.csv and splits/test.csv the file <data_root>/<split>/<sense>/<file> must exist
-and have the recorded md5 and size. Image files that are present but not listed are reported as "extra"
-(e.g. the excluded bat_baseball folder, which the code ignores through data.exclude_classes).
+and have the recorded md5 and size. Image files that are present but not listed are reported as "extra".
 With --exemplar-root the apple forget exemplars (exemplars.json) are checked as well.
 
 Exit status 0 = everything listed is present and identical, 1 = otherwise. Only the standard library is used.
 
-    python verify_dataset.py --data-root $SUNO_DATA_ROOT [--exemplar-root $SUNO_EXEMPLAR_ROOT]
+    python data/homonym18k/verify_dataset.py --data-root $SUNO_DATA_ROOT [--exemplar-root $SUNO_EXEMPLAR_ROOT]
 """
 
 import argparse

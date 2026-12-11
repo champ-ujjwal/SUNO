@@ -58,7 +58,7 @@ STAGE1_LR, STAGE1_BATCH = 1e-5, 32
 METHODS = ["original", "ga", "graddiff", "kl", "emmn", "cliperase", "fisher", "suno_p"]
 LONGEST_FIRST = ["emmn", "kl", "graddiff", "ga", "cliperase", "suno_p", "fisher"]   # queue order
 DISPLAY = {"original": f"Original (Stage 1, {STAGE1_EPOCHS} ep)", "ga": "GA", "graddiff": "GradDiff",
-           "kl": "KL Minimization", "emmn": "EMMN", "cliperase": "CLIPErase", "fisher": "Fisher (SUNO def.)",
+           "kl": "KL Minimization", "emmn": "EMMN", "cliperase": "CLIPErase", "fisher": "Fisher",
            "suno_p": "SUNO-P"}
 STALE_CLAIM_SEC = 15 * 60           # claim not refreshed for this long -> its worker is dead
 HEARTBEAT_SEC = 60

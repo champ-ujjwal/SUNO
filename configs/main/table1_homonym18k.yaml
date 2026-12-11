@@ -1,22 +1,8 @@
-# Paper Table 1: unlearning on Homonym18K, averaged over all 15 homonyms x 2 forget directions (30 tasks).
-# Script: scripts/table1_homonym18k.py (engine: scripts/run_unlearning.py). Base config of most ablations.
-# Every key that is not set here keeps the value of suno.config.DEFAULTS / scripts/experiment_config.py.
+# Paper: Table 1. All 15 homonyms x 2 forget directions of Homonym18K (30 tasks); base of every other config.
+# Keys not set here keep the defaults of suno/config.py and scripts/experiment_config.py.
 experiment: table1_homonym18k
 output_dir: table1_homonym18k              # relative to $SUNO_OUTPUT_ROOT
-data:
-  dataset: homonym18k                      # $SUNO_DATA_ROOT/{train,test}/<homonym>_<sense>/
-  exclude_classes: [bat_baseball]          # 30 senses = 15 two-sense homonyms
-homonyms: null                             # null = every homonym of the dataset (15)
-directions: null                           # null = both senses of each homonym as forget sense
-# 'original' (the Stage-1 model, no unlearning) is not a row of the paper's Table 1; it is evaluated as reference.
-methods: [original, ga, graddiff, kl, fisher, emmn, cliperase, suno_p, suno]
-# SUNO exemplars (M = discovery.num_exemplars = 5): M random TRAINING images of the forget sense drawn with
-# np.random.RandomState(seed); the apple senses use the hand-picked exemplar folders
-# ($SUNO_EXEMPLAR_ROOT/apple_fruit, apple_company; data/homonym18k/exemplars.json). To use random training
-# images for apple as well, set exemplar_folder_senses: [].
-exemplar_source: random_train
+methods: [original, ga, graddiff, kl, fisher, emmn, cliperase, suno_p, suno]   # original = Stage-1 model (reference)
+# SUNO exemplars: the hand-picked apple folders ($SUNO_EXEMPLAR_ROOT/<sense>/); 5 random training images otherwise.
 exemplar_folder_senses: [apple_fruit, apple_company]
-stage1_objective: clip                     # Stage 1: 1 epoch InfoNCE, Adam lr 1e-5, batch 32 (DEFAULTS.stage1)
-evaluation:
-  mode: accuracy                           # A_f / A_t / A_g, coarse zero-shot over "a photo of <homonym>"
-seeds: [0]                                 # the paper does not state seeds for Table 1
+seeds: [0]

@@ -1,7 +1,7 @@
 """
 Stage 1 (alignment): the 'Original' model every method starts from, and the 'Retrain' reference.
 
-Recipe (mia_evaluation.py): CLIP InfoNCE on (image, coarse prompt) pairs, LoRA on both towers,
+Recipe: CLIP InfoNCE on (image, coarse prompt) pairs, LoRA on both towers,
 Adam lr 1e-5, batch 32, 1 epoch, seeded data order. ``train_stage1_merge`` adds the App. C.1
 representation-preservation term for synthetic homonyms.
 """
@@ -19,7 +19,6 @@ from .model import (encode_no_grad, encode_with_grad, fresh_model, get_trainable
 from .utils import DEVICE, limited, loader, set_seed
 
 
-# from mia_evaluation.py:train_stage1 (lr / batch as parameters, same defaults)
 def train_stage1(ds, idx, seed, epochs, log, lr=_cfg.STAGE1_LR, batch=_cfg.STAGE1_BATCH):
     set_seed(seed)
     model = fresh_model()
@@ -66,7 +65,6 @@ def train_stage1_merge(ds, idx, seed, epochs, log, lr=_cfg.STAGE1_LR, batch=_cfg
     return {k: v.detach().cpu() for k, v in model.state_dict().items()}
 
 
-# from mia_evaluation.py:get_stage1 (atomic save; optional merge objective)
 def get_stage1(name, ds, idx, seed, epochs, ckpt_dir, log, lr=_cfg.STAGE1_LR, batch=_cfg.STAGE1_BATCH,
                lambda_m=None):
     """Load '<ckpt_dir>/<name>_e<epochs>_seed<seed>.pt' or train and cache it (never cached in smoke mode).

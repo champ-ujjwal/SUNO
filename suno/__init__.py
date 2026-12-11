@@ -2,7 +2,7 @@
 SUNO: Selective Unlearning for Homonyms in Vision-Language Models (CLIP ViT-B/32 + LoRA).
 
 Modules
-    suno.config     defaults (= constants of the original code), YAML loader, path helpers (no torch)
+    suno.config     defaults, YAML loader, path helpers (no torch)
     suno.utils      set_seed, Logger, loader/cycle/limited, smoke mode, DEVICE
     suno.data       HomonymDataset (exclude_classes), Cifar100, MergedCifar100, make_transform
     suno.model      CLIP loading, LoRA (rank / placement / RN50), encoders, embeddings

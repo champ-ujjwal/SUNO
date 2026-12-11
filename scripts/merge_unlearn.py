@@ -53,7 +53,7 @@ def parse():
     ap.add_argument("--methods", nargs="+", default=METHODS, choices=METHODS)
     ap.add_argument("--seeds", nargs="+", type=int, default=[0])
     ap.add_argument("--s1_epochs", type=int, default=1, help="Stage-1 epochs (paper: 1)")
-    ap.add_argument("--lambda_m", type=float, default=40.0, help="Stage-1 lambda_m (paper: not stated; 40)")
+    ap.add_argument("--lambda_m", type=float, default=40.0, help="Stage-1 lambda_m (default 40)")
     ap.add_argument("--out", default=None, help="output folder (default: outputs/merge/<label>)")
     ap.add_argument("--num_workers", type=int, default=6, help="DataLoader workers")
     ap.add_argument("--smoke", action="store_true", help="tiny run for testing (20 train / 5 test images per class)")

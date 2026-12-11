@@ -18,7 +18,6 @@ from .model import encode_no_grad, encode_with_grad, get_trainable_parameters, m
 from .utils import DEVICE, cycle, limited, loader
 
 
-# from mia_evaluation.py:run_suno (HOMONYM / SUNO_* / LAMBDA_* constants -> parameters with the same defaults)
 def run_suno(model, ds, forget_idx, target_idx, global_idx, seed, homonym,
              epochs=_cfg.SUNO_EPOCHS, lr=_cfg.SUNO_LR, batch=_cfg.SUNO_BATCH,
              lambda_f=_cfg.LAMBDA_F, lambda_t=_cfg.LAMBDA_T, lambda_g=_cfg.LAMBDA_G,

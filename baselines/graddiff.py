@@ -5,7 +5,7 @@ GradDiff (Gradient Difference), App. B.2: forgetting objective + L2 feature pres
 
 z_orig = frozen Stage-1 (starting) model; squared L2 norm summed over the embedding dimensions and
 averaged over the batch (suno.losses.representation_preservation_loss, the form of the SUNO retention
-term). coeff = 0.5 (value of the existing code). AdamW lr 5e-4, 5 epochs, batch 16.
+term). coeff = 0.5. AdamW lr 5e-4, 5 epochs, batch 16.
 """
 
 import torch
