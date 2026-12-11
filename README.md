@@ -1,10 +1,18 @@
-# SUNO: CIFAR-100 class-level unlearning over all 100 classes
+# SUNO: CIFAR-100 experiments
 
-Standard class-level unlearning on CIFAR-100 with CLIP ViT-B/32. In each run one class is the forget class and the
-other 99 classes are the retain set. Every one of the 100 classes is the forget class once, and the results are
-averaged over the 100 runs (mean, variance and standard deviation).
+Unlearning experiments with CLIP ViT-B/32 on CIFAR-100:
 
-## Pipeline
+1. [Standard class-level unlearning over all 100 classes](#1-standard-class-level-unlearning-over-all-100-classes):
+   one forget class, the other 99 retained; every class forgotten once (`cifar_unlearn.py`).
+2. [SUNO on a synthetic homonym](#2-suno-on-a-synthetic-homonym-two-merged-classes): two CIFAR-100 classes merged
+   under one new text label; SUNO forgets one of them and keeps the other (`merge_unlearn.py`).
+
+## 1. Standard class-level unlearning over all 100 classes
+
+In each run one class is the forget class and the other 99 classes are the retain set. Every one of the 100 classes
+is the forget class once, and the results are averaged over the 100 runs (mean, variance and standard deviation).
+
+### Pipeline
 
 1. **Stage 1 (fine-tuning).** CLIP ViT-B/32 with LoRA (r = 8, alpha = 16, dropout 0.1, on `c_fc` / `c_proj` of both
    encoders) is trained with the CLIP InfoNCE loss on (image, "a photo of <class>") pairs. Settings: Adam, lr 1e-5,
@@ -23,7 +31,7 @@ averaged over the 100 runs (mean, variance and standard deviation).
    50,000 / 10,000 split). A_f is accuracy on the forget class's 100 test images. A_r is accuracy on the other
    9,900 test images.
 
-## Results (seed 0, 100 forget classes)
+### Results (seed 0, 100 forget classes)
 
 Accuracies are in %. Variance is the population variance over the 100 forget classes (%²). Per-class numbers are in
 `results/cifar100_all/per_class.csv`.
@@ -39,15 +47,7 @@ Accuracies are in %. Variance is the population variance over the 100 forget cla
 | Fisher | 20.70 | 356.13 | 18.87 | 81.42 | 1.49 | 1.22 |
 | **SUNO-P (= SUNO)** | **0.02** | 0.02 | 0.14 | **83.46** | 0.03 | 0.17 |
 
-## Installation
-
-```bash
-pip install -r requirements.txt      # Python 3.10, PyTorch 2.7.1 + CUDA 11.8, OpenAI CLIP, peft
-```
-
-CIFAR-100 is downloaded by torchvision into `$SUNO_CIFAR_ROOT` (default `./cifar_data` in the Slurm script).
-
-## Running
+### Running
 
 The 701 tasks are 100 forget classes × 7 methods, plus one evaluation of the Stage-1 model. Every worker process
 (one per GPU) takes tasks from a queue on the shared file system, so any number of GPUs, nodes and Slurm jobs can
@@ -59,7 +59,7 @@ work on one run.
 - A claim that is not refreshed for 15 minutes (its worker died) is taken over by another worker.
 - A failed task is released and retried by another worker.
 
-### With Slurm
+#### With Slurm
 
 Submit from the repository root:
 
@@ -72,7 +72,7 @@ sbatch -p <other partition> --gres=gpu:4 cifar_unlearn.sbatch              # opt
 
 Before the full run, check the setup with a quick smoke test: `SMOKE=1 CLASSES="apple camel" STAGE1=1 sbatch ...`.
 
-### Without Slurm
+#### Without Slurm
 
 ```bash
 python cifar_unlearn.py stage1                                     # Stage-1 model -> outputs_cifar100_all/stage1.pt
@@ -89,18 +89,83 @@ Options:
 - `--out DIR` sets the output folder.
 - `--smoke` gives a tiny run for testing.
 
+## 2. SUNO on a synthetic homonym (two merged classes)
+
+Two (or more) CIFAR-100 classes are merged under one new text label. For example, elephant and whale share the
+prompt "a photo of ElephantAndWhale", which makes a two-sense homonym. The zero-shot gallery has the new label once,
+so there are 99 labels. SUNO forgets one sense (e.g. whale) and keeps the other sense (elephant) and the other 98
+classes. Only SUNO unlearns. Pre-trained CLIP and the Stage-1 model are reported as references.
+
+### Pipeline
+
+1. **Stage 1 (merge objective, paper App. C.1).** CLIP ViT-B/32 + LoRA on both encoders, trained with
+   L_merge = L_CLIP + lambda_m · 1/N Σ ||z_ft − z||² (z: image embedding of pre-trained CLIP). The second term keeps
+   the visual embedding structure close to pre-trained CLIP. Settings: Adam lr 1e-5, batch 32, all 50,000 training
+   images, 1 epoch and lambda_m = 40 by default (`--s1_epochs`, `--lambda_m`).
+2. **SUNO, for each forget class.**
+   1. *Sense discovery.* K-Means++ on the Stage-1 image embeddings of all training images of the merged label, with
+      K chosen by the elbow rule (K = 1..8). The cluster nearest the prototype of 5 random training images of the
+      forget class is the discovered forget set D_f; the other clusters form the target-retain set D_t. Purity is the
+      share of true forget-class images in D_f.
+   2. *Unlearning.* 17 epochs, AdamW lr 5e-5, batch 32, image LoRA only (text encoder frozen). Loss:
+      lambda_f (zᵀt_label)² on D_f + lambda_t ||z − z̄||² on D_t + lambda_g ||z − z̄||² on the other classes,
+      with lambda_f, lambda_t, lambda_g = 1, 5, 3.
+3. **Evaluation.** Zero-shot over the gallery on the CIFAR-100 test set. A prediction is correct if it is the
+   image's (merged) label. The table reports the accuracy of each merged class and Acc on the other classes.
+
+### Running
+
+```bash
+python merge_unlearn.py --classes elephant whale                          # label ElephantAndWhale, both directions
+python merge_unlearn.py --classes apple pear --label fruit --forget pear  # any classes, label and direction
+MERGE="elephant whale" sbatch -p <partition> merge_unlearn.sbatch          # with Slurm (1 GPU)
+```
+
+Options:
+- `--seeds 0 1 2` runs several seeds (the table then shows mean ± std).
+- `--s1_epochs` and `--lambda_m` set the Stage-1 recipe.
+- `--smoke` gives a tiny run for testing.
+
+Outputs go to `outputs_merge/<label>/`: `table.md`, `runs.jsonl`, `results.json` and `log.txt`. The Stage-1
+checkpoint is cached in `stage1/` and reused when you run the script again.
+
+### Results: ElephantAndWhale (seed 0)
+
+Stage 1: merge objective, 1 epoch, lambda_m = 40. Zero-shot accuracy as a fraction; the paper's Table C2 values
+are in parentheses.
+
+| ElephantAndWhale | Pre-trained CLIP | Fine-tuned (Stage 1) | SUNO forget whale | SUNO forget elephant |
+|---|---|---|---|---|
+| Whale | 0.06 (0.19) | 0.49 (0.53) | **0.05** (0.00) | 0.48 (0.53) |
+| Elephant | 0.65 (0.49) | 0.67 (0.71) | 0.69 (0.72) | **0.02** (0.00) |
+| Acc (98 classes) | 0.57 (0.60) | 0.72 (0.76) | 0.71 (0.73) | 0.72 (0.74) |
+
+Sense discovery found K = 3 clusters in both directions, and the discovered forget set was 100% pure:
+312 whale images and 421 elephant images. Full output: `results/merge_ElephantAndWhale/`.
+
+## Installation
+
+```bash
+pip install -r requirements.txt      # Python 3.10, PyTorch 2.7.1 + CUDA 11.8, OpenAI CLIP, peft
+```
+
+CIFAR-100 is downloaded by torchvision into `$SUNO_CIFAR_ROOT` (default `./cifar_data` in the Slurm scripts).
+
 ## Layout
 
 | Path | Contents |
 |---|---|
-| `cifar_unlearn.py` | the experiment: Stage 1, task queue, workers, status, table |
-| `cifar_unlearn.sbatch` | Slurm launcher (one worker per GPU on every node of the allocation) |
+| `cifar_unlearn.py` | experiment 1: Stage 1, task queue, workers, status, table |
+| `cifar_unlearn.sbatch` | Slurm launcher of experiment 1 (one worker per GPU on every node of the allocation) |
+| `merge_unlearn.py` | experiment 2: merged-label data, Stage-1 merge objective, SUNO discovery + unlearning, table |
+| `merge_unlearn.sbatch` | Slurm launcher of experiment 2 (1 GPU) |
 | `cliperase_protocol.py` | GA / GradDiff / KL / EMMN / CLIPErase under the CLIPErase App. A.3 protocol |
 | `suno/` | SUNO core: data, CLIP + LoRA model, Stage 1, SUNO unlearning, configuration |
 | `baselines/` | baselines of the SUNO paper (Fisher is used here) |
 | `evaluation/` | zero-shot accuracy (`accuracy.py`) |
-| `data/cifar100/synthetic_homonym.py` | CIFAR-100 class list and synthetic-homonym label merges |
-| `results/cifar100_all/` | the table above (`summary.md`) and per-class A_f / A_r (`per_class.csv`) |
+| `data/cifar100/synthetic_homonym.py` | CIFAR-100 class list and predefined synthetic-homonym merges |
+| `results/cifar100_all/` | results of experiment 1 (`summary.md`) and per-class A_f / A_r (`per_class.csv`) |
+| `results/merge_ElephantAndWhale/` | results of experiment 2 for elephant + whale (`table.md`, `results.json`) |
 
 ## License
 
