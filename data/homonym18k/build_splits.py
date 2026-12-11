@@ -94,7 +94,7 @@ def cmd_match(args):
         with open(rep, "w") as f:
             f.write("\n".join(sorted(missing)) + "\n")
         print(f"list of missing files: {rep}")
-        print("Note: the 52 SDXL-generated apple images (sdxl_generated.csv) exist only in the released dataset.")
+        print("Note: the 52 SDXL-generated apple images (origin = sdxl_generated in splits/*.csv) exist only in the released dataset.")
 
 
 def cmd_split(args):

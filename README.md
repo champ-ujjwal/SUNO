@@ -83,7 +83,7 @@ dataset and its metadata; see `data/homonym18k/README.md` for details.
 | `verify_dataset.py` | checks a local copy against the released split lists (counts and md5) |
 | `queries.json` | search queries per sense and the scraper settings |
 | `splits/train.csv`, `splits/test.csv` | the released split: one row per image with sense, file name and md5 |
-| `labels.csv`, `exemplars.json`, `sdxl_generated.csv`, `duplicates.csv`, `within_split_duplicates.csv` | label indices, apple exemplars, SDXL images, duplicate lists |
+| `exemplars.json` | the hand-picked apple forget exemplars, each mapped by md5 to the training image it copies |
 
 The benchmark has 15 homonyms, 30 senses, 500 training and 100 test images per sense (bat_cricket has 99 test
 images), 17,999 images in total.
@@ -137,7 +137,7 @@ All other senses use M seeded random training images of the forget sense as exem
 * Google Images results change over time, so a new collection gives different images from the released
   dataset, and numbers on it can differ from the paper's.
 * 52 apple images of the released dataset were generated with Stable Diffusion XL to replace mislabelled web
-  images (`sdxl_generated.csv`).
+  images (marked `origin = sdxl_generated` in `splits/*.csv`).
 * The working copy of the dataset also has a third bat sense, `bat_baseball`. It is **not** part of the
   benchmark: every config excludes it with `data.exclude_classes: [bat_baseball]`, and `build_splits.py`
   skips it by default.
