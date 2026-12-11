@@ -3,7 +3,7 @@ Membership inference over all homonyms with shared-shadow LiRA (Carlini et al., 
 mia_all_homonyms.py and the helpers it uses from mia_shadow.py / mia_evaluation.py.
 
 Setting (mia_all_homonyms.py)
-    Senses       : the 30 senses of NewHomonym100 without bat_baseball (15 two-sense homonyms).
+    Senses       : the 30 senses of Homonym18K (15 two-sense homonyms).
     Clean pools  : evaluation.dedup.build_clean_pools (no exemplar folders: same rule for every sense).
     Exemplars    : M = 5 random clean forget-sense TEST images per sense (RNG 1234 + seed), removed from the
                    non-members and from the attacker pool (suno.discovery.sample_exemplar_indices).
@@ -299,7 +299,7 @@ def write_table(runs, senses, out_dir, log, epochs, display=None, seed=0):
 
     tex = ["\\begin{table}[t]", "\\centering",
            "\\caption{Membership inference (offline LiRA~\\cite{carlini2022membership}, shared shadow models) over all "
-           + str(len(senses)) + " forget senses of NewHomonym100. MIA-AUC ($\\times 100$) over within-sense "
+           + str(len(senses)) + " forget senses of Homonym18K. MIA-AUC ($\\times 100$) over within-sense "
            "member/non-member pairs, with 95\\% bootstrap CI; 50 = random guessing. Original, Retrain and shadow models use "
            + str(epochs) + "-epoch Stage-1 training" + (" so that the attack has signal" if epochs > 1 else
            " (the main-paper setting)") + "; unlearning hyper-parameters are unchanged "

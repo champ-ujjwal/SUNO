@@ -20,7 +20,7 @@ Usage:
     export APIFY_TOKEN=...            # your own Apify token
     python collect_dataset.py --out raw_images                    # all senses used in the paper
     python collect_dataset.py --out raw_images --senses apple/fruit apple/company --variant last
-After downloading, split with:  python build_splits.py split --raw raw_images --out NewHomonym100
+After downloading, split with:  python build_splits.py split --raw raw_images --out $SUNO_DATA_ROOT
 
 Requires: pip install apify-client requests pillow tqdm
 """

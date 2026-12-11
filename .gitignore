@@ -6,3 +6,4 @@ logs/
 outputs/
 outputs_*/
 cifar_data/
+data/homonym18k/images/

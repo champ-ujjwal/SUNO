@@ -64,7 +64,7 @@ K_RANGE = list(range(1, 9))              # K = 1..8
 FALLBACK_K = 2                           # used only if no elbow is detected
 DISCOVERY_METHOD = "kmeans_pp"
 
-# Dataset (NewHomonym100 without bat_baseball, applied everywhere)
+# Dataset (Homonym18K: 15 two-sense homonyms, 30 senses)
 EXCLUDE_CLASSES = ["bat_baseball"]
 
 ENV_PATHS = {
@@ -74,7 +74,7 @@ ENV_PATHS = {
     "exemplar_root": "SUNO_EXEMPLAR_ROOT",
 }
 FALLBACK_PATHS = {
-    "data_root": "data/NewHomonym100",
+    "data_root": "data/homonym18k/images",
     "cifar_root": "data/cifar100",
     "output_root": "outputs",
     "exemplar_root": "data/forget_exemplars",

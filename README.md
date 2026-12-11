@@ -64,7 +64,7 @@ environment variables take priority over it.
 
 | variable | meaning | default |
 |---|---|---|
-| `SUNO_DATA_ROOT` | Homonym18K root with `train/<homonym>_<sense>/*.jpg` and `test/<homonym>_<sense>/*.jpg` | `data/NewHomonym100` |
+| `SUNO_DATA_ROOT` | Homonym18K root with `train/<homonym>_<sense>/*.jpg` and `test/<homonym>_<sense>/*.jpg` | `data/homonym18k/images` |
 | `SUNO_EXEMPLAR_ROOT` | forget exemplars, one sub-folder per sense (`<root>/apple_fruit/*.jpg`) | `data/forget_exemplars` |
 | `SUNO_CIFAR_ROOT` | torchvision CIFAR-100 root (downloaded automatically) | `data/cifar100` |
 | `SUNO_OUTPUT_ROOT` | results, logs and the Stage-1 checkpoint cache | `./outputs` |
@@ -132,15 +132,8 @@ python data/homonym18k/build_splits.py exemplars --data-root $SUNO_DATA_ROOT --o
 All other senses use M seeded random training images of the forget sense as exemplars
 (`exemplar_source: random_train`).
 
-**Notes.**
-
-* Google Images results change over time, so a new collection gives different images from the released
-  dataset, and numbers on it can differ from the paper's.
-* 52 apple images of the released dataset were generated with Stable Diffusion XL to replace mislabelled web
-  images (marked `origin = sdxl_generated` in `splits/*.csv`).
-* The working copy of the dataset also has a third bat sense, `bat_baseball`. It is **not** part of the
-  benchmark: every config excludes it with `data.exclude_classes: [bat_baseball]`, and `build_splits.py`
-  skips it by default.
+Google Images results change over time, so a new collection gives different images from the released
+split, and numbers on it can differ from the paper's.
 
 ---
 
