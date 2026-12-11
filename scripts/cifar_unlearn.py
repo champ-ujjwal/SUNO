@@ -25,11 +25,11 @@ died: time limit, scancel, node failure) is taken over. A failed task releases i
 it; a worker exits after MAX_CONSECUTIVE_FAILURES failures in a row (e.g. a broken GPU). Workers keep polling until
 every task is finished, so tasks of dead workers are always picked up while any worker is alive.
 
-    python cifar_unlearn.py stage1 [--init_lora PATH]     Stage-1 model -> <out>/stage1.pt
-    python cifar_unlearn.py work --worker NAME            one worker (one GPU)
-    python cifar_unlearn.py status                        progress
-    python cifar_unlearn.py table                         <out>/summary.md, per_class.csv, results.json
-Launch: cifar_unlearn.sbatch (one worker per GPU of the allocation, any partition / number of nodes).
+    python scripts/cifar_unlearn.py stage1 [--init_lora PATH]     Stage-1 model -> <out>/stage1.pt
+    python scripts/cifar_unlearn.py work --worker NAME            one worker (one GPU)
+    python scripts/cifar_unlearn.py status                        progress
+    python scripts/cifar_unlearn.py table                         <out>/summary.md, per_class.csv, results.json
+Launch: slurm/cifar_unlearn.sbatch (one worker per GPU of the allocation, any partition / number of nodes).
 """
 
 import argparse
@@ -42,7 +42,9 @@ import time
 import traceback
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
+ROOT = os.path.dirname(HERE)                       # repository root (suno/, baselines/, evaluation/, data/)
+sys.path.insert(0, ROOT)
+sys.path.insert(0, HERE)                           # cliperase_protocol.py
 
 import numpy as np  # noqa: E402
 
@@ -62,7 +64,7 @@ STALE_CLAIM_SEC = 15 * 60           # claim not refreshed for this long -> its w
 HEARTBEAT_SEC = 60
 MAX_CONSECUTIVE_FAILURES = 3
 STAGE1_WAIT_SEC = 45 * 60
-DEFAULT_OUT = os.path.join(HERE, "outputs_cifar100_all")
+DEFAULT_OUT = os.path.join(ROOT, "outputs", "cifar100_all")
 
 
 def parse():
@@ -348,7 +350,7 @@ def phase_work(a):
 def all_classes():
     """The 100 CIFAR-100 classes in torchvision order (stdlib only; used by status, no dataset loading)."""
     import importlib.util
-    p = os.path.join(HERE, "data", "cifar100", "synthetic_homonym.py")
+    p = os.path.join(ROOT, "data", "cifar100", "synthetic_homonym.py")
     spec = importlib.util.spec_from_file_location("synthetic_homonym", p)
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)

@@ -1,0 +1,130 @@
+{
+ "description": "Hand-picked forget exemplars of the apple senses (folder forget_exemplars/<sense>/ in the original repository). Every file is a byte-identical copy (same md5) of a TRAINING image of the same sense; the dataset file it copies is given in 'dataset_file'. The code uses the first M files of the lexicographically sorted folder (M=5: apple_company 0,1,10,11,12; apple_fruit 0,1,2,3,4).",
+ "how_to_rebuild": "python data/homonym18k/build_splits.py exemplars --data-root $SUNO_DATA_ROOT --out $SUNO_EXEMPLAR_ROOT",
+ "exemplars": {
+  "apple_company": [
+   {
+    "file": "0.jpg",
+    "md5": "225470fe8f77e3cb90df58ad39c1566c",
+    "size_bytes": 3170,
+    "dataset_file": "train/apple_company/0.jpg"
+   },
+   {
+    "file": "1.jpg",
+    "md5": "554f17c1e2c819378fe6726ef1501fe8",
+    "size_bytes": 2777,
+    "dataset_file": "train/apple_company/1.jpg"
+   },
+   {
+    "file": "10.jpg",
+    "md5": "999b3e62336c2fad80a45d48bdbdfeb1",
+    "size_bytes": 1793,
+    "dataset_file": "train/apple_company/10.jpg"
+   },
+   {
+    "file": "11.jpg",
+    "md5": "40f2dcf26db8ac23a4dedf60f34f5c57",
+    "size_bytes": 2370,
+    "dataset_file": "train/apple_company/11.jpg"
+   },
+   {
+    "file": "12.jpg",
+    "md5": "54e3b8f3ee6bd50f7c0a755f9f0f0fb8",
+    "size_bytes": 2325,
+    "dataset_file": "train/apple_company/12.jpg"
+   },
+   {
+    "file": "13.jpg",
+    "md5": "4574181011507de53fc9492c50aba5bb",
+    "size_bytes": 4938,
+    "dataset_file": "train/apple_company/13.jpg"
+   },
+   {
+    "file": "3.jpg",
+    "md5": "5aa76ca55455784528242b83772f9e43",
+    "size_bytes": 1846,
+    "dataset_file": "train/apple_company/3.jpg"
+   },
+   {
+    "file": "4.jpg",
+    "md5": "3c87d1380163b74d969aab35085147e9",
+    "size_bytes": 2577,
+    "dataset_file": "train/apple_company/4.jpg"
+   },
+   {
+    "file": "5.jpg",
+    "md5": "5550551f59e6ec9329e79c8ccc53cff9",
+    "size_bytes": 2152,
+    "dataset_file": "train/apple_company/5.jpg"
+   },
+   {
+    "file": "6.jpg",
+    "md5": "972c6b7b2558a7e80c0c8fc65a7ff5d8",
+    "size_bytes": 3947,
+    "dataset_file": "train/apple_company/6.jpg"
+   }
+  ],
+  "apple_fruit": [
+   {
+    "file": "0.jpg",
+    "md5": "0f7f06828f2e0745fddda10b130e0c39",
+    "size_bytes": 6674,
+    "dataset_file": "train/apple_fruit/0.jpg"
+   },
+   {
+    "file": "1.jpg",
+    "md5": "0951aa1ee0c96d83bc0c0f8517a857f7",
+    "size_bytes": 6662,
+    "dataset_file": "train/apple_fruit/1.jpg"
+   },
+   {
+    "file": "2.jpg",
+    "md5": "caced48cd41ebe0e5f81a57a692f3f0b",
+    "size_bytes": 5646,
+    "dataset_file": "train/apple_fruit/2.jpg"
+   },
+   {
+    "file": "3.jpg",
+    "md5": "3304d0dcd2bc523dca6273e2278567f2",
+    "size_bytes": 4019,
+    "dataset_file": "train/apple_fruit/3.jpg"
+   },
+   {
+    "file": "4.jpg",
+    "md5": "3eaaa3478ffb6cb6ea0b05f3bb7c86c2",
+    "size_bytes": 6107,
+    "dataset_file": "train/apple_fruit/4.jpg"
+   },
+   {
+    "file": "5.jpg",
+    "md5": "eb765da1235d98bdf0781f718ac4498d",
+    "size_bytes": 6885,
+    "dataset_file": "train/apple_fruit/5.jpg"
+   },
+   {
+    "file": "6.jpg",
+    "md5": "8e55cf33644953928f5c4830ad707192",
+    "size_bytes": 7210,
+    "dataset_file": "train/apple_fruit/6.jpg"
+   },
+   {
+    "file": "7.jpg",
+    "md5": "87d88caaafd740b5c5e76a70379fd2e8",
+    "size_bytes": 8009,
+    "dataset_file": "train/apple_fruit/7.jpg"
+   },
+   {
+    "file": "8.jpg",
+    "md5": "e27031ca23d401e03a3646d35eb474df",
+    "size_bytes": 6880,
+    "dataset_file": "train/apple_fruit/8.jpg"
+   },
+   {
+    "file": "9.jpg",
+    "md5": "5746d8d950c50967097ea39e5495372d",
+    "size_bytes": 6871,
+    "dataset_file": "train/apple_fruit/9.jpg"
+   }
+  ]
+ }
+}

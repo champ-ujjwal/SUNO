@@ -1,0 +1,14 @@
+# Paper: Section 7.1, Fig. 3 (effect of the number of forget exemplars M).
+# Changed parameter: discovery.num_exemplars = 5 (default 5, i.e. this is the reference point).
+# Setting: homonym apple, forget apple_fruit; exemplars = first M files (sorted) of $SUNO_EXEMPLAR_ROOT/apple_fruit
+# (10 hand-picked training images, see data/homonym18k/exemplars.json). Everything else as Table 1 SUNO.
+base: ../../main/table1_homonym18k.yaml
+experiment: ablation_exemplars_m5
+output_dir: ablations/exemplars/m5
+homonyms: [apple]
+directions: [apple_fruit]          # forget senses
+methods: [suno]
+exemplar_source: folder            # $SUNO_EXEMPLAR_ROOT/<forget sense>/ (apple has 10 per sense)
+seeds: [0]
+discovery:
+  num_exemplars: 5

@@ -17,7 +17,7 @@ from suno.utils import DEVICE
 from .common import encode_images, resolve_hparams, unlearn_loop
 
 
-# new: App. B.2 GradDiff regulariser (author decision: L2 feature preservation to the Stage-1 model)
+# App. B.2 GradDiff regulariser: L2 feature preservation to the Stage-1 model
 def graddiff_regularizer(ctx, retain_batch):
     imgs, prompts, _ = retain_batch
     z = encode_images(ctx.model, imgs, prompts)
@@ -26,7 +26,7 @@ def graddiff_regularizer(ctx, retain_batch):
     return ctx.hp["coeff"] * representation_preservation_loss(z, z_orig.float())
 
 
-# new: App. B.2 GradDiff
+# App. B.2 GradDiff
 def run_graddiff(model, ds, forget_idx, retain_idx, cfg=None, seed=0):
     hp = resolve_hparams("graddiff", cfg)
     return unlearn_loop(model, ds, forget_idx, retain_idx, seed, hp, regularizer=graddiff_regularizer,

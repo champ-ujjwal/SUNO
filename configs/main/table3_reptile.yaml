@@ -1,0 +1,23 @@
+# Paper Table 3 (App. C.2): multi-sense synthetic homonym 'reptile' on CIFAR-100. crocodile, dinosaur, lizard,
+# snake and turtle share the text label "reptile"; forget snake; the other four reptile classes are the
+# target-retain senses, the remaining 95 classes the global-retain set (96-way zero-shot).
+# Stage 1 with the merge objective of App. C.1, L_CLIP + lambda_m * ||z_ft - z_orig||^2 (lambda_m = 40), 1 epoch,
+# Adam lr 1e-5, batch 32.
+# Script: scripts/table3_reptile.py
+base: table1_homonym18k.yaml
+experiment: table3_reptile
+output_dir: table3_reptile
+data:
+  dataset: cifar100_merged
+  synthetic_homonym: reptile               # data/cifar100/synthetic_homonym.py
+  exclude_classes: []
+homonyms: [reptile]
+directions: [snake]
+methods: [pretrained, original, ga, graddiff, kl, fisher, emmn, cliperase, suno_p, suno]
+exemplar_source: random_train              # M = 5 random snake training images (seeded)
+exemplar_folder_senses: []
+stage1_objective: merge
+stage1_merge:
+  epochs: 1
+  lambda_m: 40.0
+seeds: [0]

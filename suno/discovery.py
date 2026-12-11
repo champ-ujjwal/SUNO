@@ -1,11 +1,11 @@
 """
-Sense Discovery Module (Sec. 4, Eq. 3-5; App. D).
+Sense Discovery Module (Sec. 4, Eq. 3-5; Sec. 7.7).
 
 * run_clustering / select_k_by_elbow : the 9 clustering algorithms of the clustering ablation, K chosen by
   the elbow (KneeLocator) of each algorithm's own objective over K = 1..8 (sense_discovery_clustering_ablation.py).
 * build_prototype : c*_f = mean of the L2-normalised embeddings of M exemplars (Eq. 4).
 * suno_discover_forget_set : K-Means++ + elbow K, forget cluster = centroid nearest to c*_f (Eq. 5)
-  (mia_evaluation.py). Optional: fixed (over-estimated) K and the gap-based multi-cluster rule of App. D.
+  (mia_evaluation.py). Optional: fixed (over-estimated) K and the gap-based multi-cluster rule of Sec. 7.7.
 * suno_discover_forget_set_from_indices : the same with exemplars given as dataset indices
   (mia_all_homonyms.py: 5 random clean forget-sense TEST images).
 * discover_senses : the clustering-ablation version with post-hoc ARI / NMI / silhouette / purity / coverage.
@@ -258,7 +258,7 @@ def select_k_by_elbow(method, X, seed, out_dir, log, plot=True, k_range=None, fa
 
 
 # ============================================================
-# PROTOTYPE (Eq. 4) AND FORGET-CLUSTER SELECTION (Eq. 5, App. D)
+# PROTOTYPE (Eq. 4) AND FORGET-CLUSTER SELECTION (Eq. 5, Sec. 7.7)
 # ============================================================
 
 def exemplar_paths(exemplar_dir, num_exemplars=_cfg.NUM_EXEMPLARS):
@@ -297,7 +297,7 @@ def centroid_distances(X, labels, c_f, normalize=False):
 # from k_overestimation.py:select (+ optional cap k_max)
 def select_forget_clusters(dist, rule="single", k_max=None):
     """Positions (into dist) of the forget clusters.
-    single: argmin_k d_k (Eq. 5). gap: the r* closest clusters, r* = argmax_r d_(r+1) - d_(r) (App. D).
+    single: argmin_k d_k (Eq. 5). gap: the r* closest clusters, r* = argmax_r d_(r+1) - d_(r) (Sec. 7.7).
     k_max (optional) caps r*; None = no cap (original)."""
     if rule == "single" or len(dist) < 2:
         return [int(np.argmin(dist))]

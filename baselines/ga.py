@@ -9,7 +9,7 @@ No retain data and no regulariser.
 from .common import resolve_hparams, unlearn_loop
 
 
-# new: App. B.2 GA (author decision: forgetting objective only)
+# App. B.2 GA: forgetting objective only
 def run_ga(model, ds, forget_idx, retain_idx=None, cfg=None, seed=0):
     hp = resolve_hparams("ga", cfg)
     return unlearn_loop(model, ds, forget_idx, retain_idx if retain_idx is not None else [], seed, hp)

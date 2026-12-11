@@ -48,7 +48,7 @@ NORM_STD = (0.268, 0.261, 0.275)
 STAGE1_EPOCHS = 1
 STAGE1_LR = 1e-5
 STAGE1_BATCH = 32
-# Synthetic-homonym Stage 1 (App. C.1): L_CLIP + lambda_m * L_ref; lambda_m from the legacy reptile code
+# Synthetic-homonym Stage 1 (App. C.1): L_CLIP + lambda_m * L_ref; lambda_m = 40
 STAGE1_LAMBDA_M = 40.0
 
 # SUNO (Eq. 9), mia_evaluation.py
@@ -64,7 +64,7 @@ K_RANGE = list(range(1, 9))              # K = 1..8
 FALLBACK_K = 2                           # used only if no elbow is detected
 DISCOVERY_METHOD = "kmeans_pp"
 
-# Dataset (author decision: NewHomonym100 without bat_baseball, applied everywhere)
+# Dataset (NewHomonym100 without bat_baseball, applied everywhere)
 EXCLUDE_CLASSES = ["bat_baseball"]
 
 ENV_PATHS = {
@@ -127,11 +127,11 @@ DEFAULTS = {
         "k_range": list(K_RANGE),
         "fallback_k": FALLBACK_K,
         "k": None,                        # None = elbow; an int forces K (over-estimated-K ablation)
-        "rule": "single",                 # "single" (Eq. 5) | "gap" (App. D)
+        "rule": "single",                 # "single" (Eq. 5) | "gap" (Sec. 7.7)
         "k_max": None,                    # optional cap on the number of forget clusters (gap rule)
         "normalize_centroids": False,     # True = k_overestimation.py convention
     },
-    # Baselines (author decision: Appendix B as written; implemented in baselines/, not here)
+    # Baselines (Appendix B; implemented in baselines/, not here)
     "baselines": {
         "ga":       {"epochs": 2, "lr": 1e-4, "batch": 16},
         "graddiff": {"epochs": 5, "lr": 5e-4, "batch": 16, "coeff": 0.5},

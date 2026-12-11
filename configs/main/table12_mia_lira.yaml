@@ -1,0 +1,29 @@
+# Membership inference over all 30 forget senses with shared-shadow offline LiRA (mia_all_homonyms.py; paper
+# Sec. 7.8, Table 12). Single target seed 0.
+# Target models: Original, Retrain (Stage 1 without the forget sense), the baselines, CLIPErase, SUNO-P, SUNO.
+# Shadows: 16 Stage-1 models, each on the target's never-evaluated near-duplicate training images + a balanced
+# random half of the duplicate-free attacker pool (evaluation/mia_lira.py).
+# Stage-1 epochs: 10 = the default of mia_all_homonyms.py (--stage1_epochs 10), used for Original, Retrain and
+# every shadow so that the attack has membership signal. For the one-epoch Stage 1 of the main
+# experiments run with --set stage1.epochs=1. Unlearning hyper-parameters are unchanged.
+# SUNO exemplars: M = 5 random duplicate-free TEST images of the forget sense (RNG 1234 + seed), removed from the
+# non-members (random_test).
+# Script: scripts/table12_mia_lira.py (see its docstring for the staged / multi-GPU use: lira.stage)
+base: table1_homonym18k.yaml
+experiment: table12_mia_lira
+output_dir: table12_mia_lira
+homonyms: null
+directions: null
+methods: [original, ga, graddiff, kl, fisher, emmn, cliperase, suno_p, suno, retrain]
+exemplar_source: random_test
+exemplar_folder_senses: []
+stage1:
+  epochs: 10
+evaluation:
+  mode: lira
+lira:
+  shadows: 16
+  stage: all
+seeds: [0]
+smoke_settings:
+  max_homonyms: 2         # mia_all_homonyms.py --smoke keeps homonyms[:2]

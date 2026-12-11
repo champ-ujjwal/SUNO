@@ -1,0 +1,16 @@
+# Paper: Appendix D, Table D3 (bidirectional bat unlearning with a ResNet-50 visual encoder).
+# Changed parameter: model.backbone = RN50 (OpenAI CLIP RN50). Vision LoRA on the three convolutions of every
+# Bottleneck block (r = 8, alpha = 16), text LoRA on c_fc / c_proj, BatchNorm frozen in eval mode.
+# Everything else (methods, homonym bat = bat_animal / bat_cricket, both directions) as the Table 4 config.
+base: ../../main/table4_bat.yaml
+experiment: ablation_backbone_rn50_bat
+output_dir: ablations/backbone/rn50_bat
+model:
+  backbone: RN50
+# SUNO exemplars as in the original resnet_bat_accuracy.py (EXEMPLAR_DIR = TRAIN_ROOT/{sense}): the first M = 5
+# sorted training images of the forget sense (<data_root>/train/<sense>/), not M random ones.
+exemplar_source: first_train
+exemplar_folder_senses: []
+# A_f / A_t / A_g as resnet_bat_accuracy.py:accuracies (float32 cosine argmax over the coarse gallery).
+evaluation:
+  precision: float32

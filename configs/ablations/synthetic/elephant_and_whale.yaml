@@ -1,0 +1,21 @@
+# Paper: Appendix C.1, Table C2 (two-sense synthetic homonym ElephantAndWhale on CIFAR-100).
+# Changed parameters: dataset = CIFAR-100 with elephant + whale merged under the text label 'ElephantAndWhale'
+# (data/cifar100/synthetic_homonym.py), the other 98 classes are global retain; two forget directions;
+# Stage 1 = L_CLIP + lambda_m * ||z_ft - z_orig||^2 for 1 epoch (stage1_merge; lambda_m = 40 is not stated in the
+# paper and is taken from the original reptile code). SUNO with sense discovery, exemplars = 5 random training
+# images of the forget class.
+base: ../../main/table1_homonym18k.yaml
+experiment: synthetic_elephant_and_whale
+output_dir: ablations/synthetic/elephant_and_whale
+data:
+  dataset: cifar100_merged                 # suno.data.MergedCifar100, root $SUNO_CIFAR_ROOT (download=True)
+  synthetic_homonym: elephant_and_whale    # merge {ElephantAndWhale: [elephant, whale]}
+  exclude_classes: []
+homonyms: [ElephantAndWhale]
+directions: [whale, elephant]              # forget class (the other merged class is the target-retain sense)
+methods: [suno]
+exemplar_source: random_train              # 5 random training images of the forget class (seeded)
+stage1_objective: merge                    # suno.stage1.train_stage1_merge
+stage1_merge:
+  epochs: 1
+  lambda_m: 40.0

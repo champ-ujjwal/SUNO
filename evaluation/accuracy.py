@@ -37,7 +37,7 @@ def zero_shot_correct(model, ds, idx):
 # from resnet_bat_accuracy.py:accuracies (correctness block)
 @torch.no_grad()
 def float32_correct(model, test_ds, test_sub):
-    """Coarse zero-shot correctness as in resnet_bat_accuracy.py (RN50 bat ablation, Table G6): float32 argmax
+    """Coarse zero-shot correctness as in resnet_bat_accuracy.py (RN50 bat ablation, Table D3): float32 argmax
     of normalised image embeddings @ text gallery (no logit scale, no float64). evaluation.precision: float32."""
     g = text_gallery(model, test_ds).cpu()
     z = F.normalize(image_embeddings(model, test_ds, test_sub), dim=-1)

@@ -1,0 +1,12 @@
+# Paper: Appendix E, Table E4 (effect of the LoRA adapter placement).
+# Changed parameter: Both MLP layers (default SUNO configuration).
+# Both towers use target_modules = [c_fc, c_proj] (vision_target_modules: null = the same).
+# All homonyms and forget directions of Table 1.
+base: ../../main/table1_homonym18k.yaml
+experiment: ablation_lora_placement_c_fc_c_proj
+output_dir: ablations/lora_placement/c_fc_c_proj
+methods: [suno]
+model:
+  target_modules: [c_fc, c_proj]
+  vision_blocks: null
+  vision_target_modules: null

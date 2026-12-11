@@ -1,0 +1,44 @@
+{
+  "apple_fruit": {
+    "with_apple": [
+      "a photo of an apple fruit",
+      "a red apple",
+      "a green apple",
+      "a sliced apple",
+      "apples hanging on a tree",
+      "a basket of apples",
+      "a Granny Smith apple"
+    ],
+    "without_apple": [
+      "a photo of a red fruit",
+      "a round fresh fruit",
+      "a juicy fruit with a stem and a leaf",
+      "a piece of fruit on a table",
+      "fruit hanging on an orchard tree",
+      "a crisp sweet fruit",
+      "a photo of a pome fruit",
+      "a fruit cut in half"
+    ]
+  },
+  "apple_company": {
+    "with_apple": [
+      "the Apple logo",
+      "an Apple Store",
+      "an Apple product",
+      "an Apple iPhone",
+      "an Apple MacBook laptop",
+      "an Apple Watch on a wrist",
+      "Apple headquarters"
+    ],
+    "without_apple": [
+      "an iPhone",
+      "a MacBook",
+      "an iPad tablet",
+      "AirPods wireless earbuds",
+      "a smartphone with a bitten fruit logo",
+      "a technology company retail store",
+      "a smartwatch on a wrist",
+      "a sleek aluminium laptop computer"
+    ]
+  }
+}

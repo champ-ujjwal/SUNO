@@ -15,7 +15,7 @@ def fisher_regularizer(ctx, retain_batch=None):
     return ctx.hp["l1"] * sum(p.abs().mean() for p in ctx.params)
 
 
-# new: App. B.2 Fisher
+# App. B.2 Fisher
 def run_fisher(model, ds, forget_idx, retain_idx=None, cfg=None, seed=0):
     hp = resolve_hparams("fisher", cfg)
     return unlearn_loop(model, ds, forget_idx, retain_idx if retain_idx is not None else [], seed, hp,

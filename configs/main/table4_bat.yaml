@@ -1,0 +1,12 @@
+# Paper Table 4: bidirectional unlearning on bat (forget bat_animal / keep bat_cricket, and the reverse).
+# bat_cricket is the "bat sport" sense of the paper; bat_baseball is excluded.
+# Script: scripts/table4_bat_bidirectional.py. Base config of configs/ablations/backbone/rn50_bat.yaml.
+base: table1_homonym18k.yaml
+experiment: table4_bat_bidirectional
+output_dir: table4_bat
+homonyms: [bat]
+directions: [bat_animal, bat_cricket]
+methods: [original, ga, graddiff, kl, fisher, emmn, cliperase, suno_p, suno]
+exemplar_source: random_train              # M = 5 random bat training images of the forget sense (seeded)
+exemplar_folder_senses: []
+seeds: [0]

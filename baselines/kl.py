@@ -17,7 +17,7 @@ from suno.utils import DEVICE
 from .common import LOGIT_SCALE, encode_images, gallery_log_probs, resolve_hparams, unlearn_loop
 
 
-# new: App. B.2 KL regulariser (author decision: KL(p_orig || p_new) over the gallery on retain data)
+# App. B.2 KL regulariser: KL(p_orig || p_new) over the gallery on retain data
 def kl_regularizer(ctx, retain_batch):
     imgs, prompts, _ = retain_batch
     z = encode_images(ctx.model, imgs, prompts)
@@ -28,7 +28,7 @@ def kl_regularizer(ctx, retain_batch):
     return ctx.hp["coeff"] * F.kl_div(gallery_log_probs(z, ctx.z_gallery), p_orig, reduction="batchmean")
 
 
-# new: App. B.2 KL Minimization
+# App. B.2 KL Minimization
 def run_kl(model, ds, forget_idx, retain_idx, cfg=None, seed=0):
     hp = resolve_hparams("kl", cfg)
     return unlearn_loop(model, ds, forget_idx, retain_idx, seed, hp, regularizer=kl_regularizer,

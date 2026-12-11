@@ -1,0 +1,14 @@
+# Paper: Appendix E, Table E4 (effect of the LoRA adapter placement).
+# Changed parameter: MLP projection layer only (vision tower): vision_target_modules = [c_proj].
+# Only the vision-tower LoRA changes (model.vision_target_modules = [c_proj]); the text LoRA keeps
+# target_modules = [c_fc, c_proj], as in the early/late rows (the original lora_ablation.py placed the
+# ablated adapters in the vision tower).
+# All homonyms and forget directions of Table 1.
+base: ../../main/table1_homonym18k.yaml
+experiment: ablation_lora_placement_c_proj
+output_dir: ablations/lora_placement/c_proj
+methods: [suno]
+model:
+  target_modules: [c_fc, c_proj]
+  vision_target_modules: [c_proj]
+  vision_blocks: null

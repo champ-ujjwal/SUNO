@@ -1,0 +1,16 @@
+# Paper: Section 7.9, Table 13 (sense-imbalance ablation on apple, averaged over both forget directions).
+# Changed parameters: imbalance.n_forget = 500, 450, ..., 100 forget-sense training images (nested random subsets),
+# retained sense fixed at imbalance.n_retain = 500, test set unchanged; Stage 1 trained ONCE on the balanced
+# 500:500 data and shared by all ratios (imbalance.stage1_once = true). Methods SUNO and SUNO-P, seed 0.
+base: ../../main/table1_homonym18k.yaml
+experiment: ablation_imbalance_apple
+output_dir: ablations/imbalance/apple_s1once
+homonyms: [apple]
+directions: [apple_fruit, apple_company]
+methods: [suno, suno_p]
+exemplar_source: folder
+seeds: [0]
+imbalance:
+  n_forget: [500, 450, 400, 350, 300, 250, 200, 150, 100]
+  n_retain: 500
+  stage1_once: true

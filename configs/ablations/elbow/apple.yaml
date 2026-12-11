@@ -1,0 +1,18 @@
+# Paper: Section 7.5, Fig. 4 (elbow method: SSE vs K for 'apple', optimal K = 2).
+# Changed parameter: discovery only (no unlearning) with the elbow plot written to
+# <output_dir>/elbow/apple_fruit/seed0/elbow_kmeans_pp.pdf;
+# discovery.method = kmeans_pp over discovery.k_range = 1..8 (defaults).
+base: ../../main/table1_homonym18k.yaml
+experiment: elbow_apple
+output_dir: ablations/elbow/apple
+homonyms: [apple]
+directions: [apple_fruit]
+methods: []
+discovery_only: true
+plot_elbow: true
+exemplar_source: folder
+seeds: [0]
+discovery:
+  method: kmeans_pp
+  k: null
+  k_range: [1, 2, 3, 4, 5, 6, 7, 8]

@@ -1,0 +1,11 @@
+# Paper: Section 7.3, Table 8 (sensitivity of the loss weights (lambda_f, lambda_t, lambda_g) on Homonym18K).
+# Changed parameter: (suno.lambda_f, suno.lambda_t, suno.lambda_g) = (1, 5, 10); default (1, 5, 3).
+# Grid = the seven rows of Table 8. All homonyms and forget directions of Table 1.
+base: ../../main/table1_homonym18k.yaml
+experiment: ablation_weights_lf1_lt5_lg10
+output_dir: ablations/loss_weights/lf1_lt5_lg10
+methods: [suno]
+suno:
+  lambda_f: 1.0
+  lambda_t: 5.0
+  lambda_g: 10.0

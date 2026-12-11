@@ -13,7 +13,7 @@ import torch
 from .common import encode_images, resolve_hparams, unlearn_loop
 
 
-# new: App. B.2 EMMN regulariser (author decision: noise consistency on retain data)
+# App. B.2 EMMN regulariser: noise consistency on retain data
 def emmn_regularizer(ctx, retain_batch):
     imgs, prompts, _ = retain_batch
     z = encode_images(ctx.model, imgs, prompts)
@@ -22,7 +22,7 @@ def emmn_regularizer(ctx, retain_batch):
     return ctx.hp["coeff"] * ((z_n - z) ** 2).sum(-1).mean()
 
 
-# new: App. B.2 EMMN
+# App. B.2 EMMN
 def run_emmn(model, ds, forget_idx, retain_idx, cfg=None, seed=0):
     hp = resolve_hparams("emmn", cfg)
     return unlearn_loop(model, ds, forget_idx, retain_idx, seed, hp, regularizer=emmn_regularizer,

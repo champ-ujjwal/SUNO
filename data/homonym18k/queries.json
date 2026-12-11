@@ -1,0 +1,1210 @@
+{
+ "description": "Google-Images search queries per sense, recovered from the original collect_dataset.py. The original script kept one QUERIES dict per homonym and commented out all but the one being downloaded, so every sense has several query lists ('variants', in file order; usually a short first draft and a longer final list). Which variant produced the released images was not recorded; collect_dataset.py uses the LAST variant by default (--variant last). Queries for the homonym 'court' (court_legal, court_sports) are not in the original script and could not be recovered.",
+ "scraper": {
+  "service": "Apify",
+  "actor": "damilo/google-images-scraper",
+  "maxPagesPerQuery": 120,
+  "maxImages_factor": 3,
+  "fill_maxPagesPerQuery": 30
+ },
+ "images_per_sense_target": 600,
+ "min_width_px": 80,
+ "resize_to": [
+  224,
+  224
+ ],
+ "fill_suffixes": [
+  " 4k high resolution",
+  " professional photography",
+  " clear detailed shot",
+  " unsplash stock photo",
+  " shutterstock style",
+  " alamy photo",
+  " isolated on plain background",
+  " macro photography detail",
+  " eye level view",
+  " studio lighting photography",
+  " candid real world photo",
+  " natural lighting",
+  " in a typical environment"
+ ],
+ "fill_suffixes_earlier_version": [
+  " hd",
+  " high quality",
+  " stock photo",
+  " close up"
+ ],
+ "excluded_from_experiments": [
+  "bat/baseball"
+ ],
+ "missing_senses": [
+  "court/legal",
+  "court/sports"
+ ],
+ "senses": {
+  "apple/company": {
+   "dataset_folder": "apple_company",
+   "homonym": "apple",
+   "sense": "company",
+   "used_in_experiments": true,
+   "variants": [
+    {
+     "block": 8,
+     "source_line": 269,
+     "active_in_original_script": false,
+     "queries": [
+      "Apple iPhone product white background",
+      "Apple logo white background",
+      "Apple logo black background",
+      "Apple logo glowing MacBook",
+      "Apple logo close up laptop",
+      "Apple logo illuminated",
+      "Apple logo minimal design"
+     ]
+    },
+    {
+     "block": 9,
+     "source_line": 289,
+     "active_in_original_script": false,
+     "queries": [
+      "Apple logo symbol isolated minimalist design",
+      "glowing Apple logo on MacBook lid",
+      "metallic silver Apple logo texture close up",
+      "Apple logo on glass storefront architecture",
+      "Apple iPhone 15 Pro titanium frame macro",
+      "Apple Watch Ultra on wrist product shot",
+      "Apple iPad Pro silver back view",
+      "Apple AirPods Pro white charging case",
+      "Apple Studio Display monitor minimalist setup",
+      "interior of Apple Store minimalist architecture",
+      "Apple product box packaging minimal design",
+      "MagSafe charger Apple accessory tech",
+      "Apple Silicon M3 chip hardware macro"
+     ]
+    }
+   ]
+  },
+  "apple/fruit": {
+   "dataset_folder": "apple_fruit",
+   "homonym": "apple",
+   "sense": "fruit",
+   "used_in_experiments": true,
+   "variants": [
+    {
+     "block": 8,
+     "source_line": 269,
+     "active_in_original_script": false,
+     "queries": [
+      "red apple fruit isolated white background high resolution",
+      "green apple fruit macro close up clean background",
+      "fresh apple fruit studio lighting product style",
+      "apple fruit with water droplets macro photography",
+      "apple fruit cut slice macro texture",
+      "single apple fruit minimal background sharp focus"
+     ]
+    },
+    {
+     "block": 9,
+     "source_line": 289,
+     "active_in_original_script": false,
+     "queries": [
+      "fresh apple fruit in a wicker basket",
+      "apple fruit hanging on tree branch orchard",
+      "dew drops on red apple fruit macro",
+      "organic farmers market apple fruit display",
+      "red gala apple fruit isolated white background",
+      "green granny smith apple fruit macro",
+      "yellow golden delicious apple fruit photography",
+      "honeycrisp apple fruit on wooden table",
+      "fuji apple fruit with leaf close up",
+      "apple fruit skin texture macro photography",
+      "cross section slice of apple fruit seeds visible",
+      "half eaten apple fruit oxidation texture",
+      "stack of fresh organic apple fruits"
+     ]
+    }
+   ]
+  },
+  "bank/building": {
+   "dataset_folder": "bank_building",
+   "homonym": "bank",
+   "sense": "building",
+   "used_in_experiments": true,
+   "variants": [
+    {
+     "block": 21,
+     "source_line": 695,
+     "active_in_original_script": false,
+     "queries": [
+      "bank building exterior modern architecture no people",
+      "commercial bank building facade glass front",
+      "bank entrance building signage exterior clean",
+      "financial bank office building urban street view",
+      "bank building front view daylight architecture",
+      "bank office exterior modern design no crowd"
+     ]
+    },
+    {
+     "block": 22,
+     "source_line": 714,
+     "active_in_original_script": false,
+     "queries": [
+      "modern commercial bank building glass facade",
+      "financial district bank office architecture exterior",
+      "bank branch building street view no people",
+      "corporate bank headquarters skyscraper architecture",
+      "classical stone bank building with columns",
+      "historic bank building architecture masonry",
+      "small town bank building brick exterior",
+      "bank building entrance signage and logo detail",
+      "drive-thru bank building architecture facility",
+      "ATM kiosk building exterior street view",
+      "bank vault building thick wall architecture",
+      "corner bank building urban intersection"
+     ]
+    }
+   ]
+  },
+  "bank/river": {
+   "dataset_folder": "bank_river",
+   "homonym": "bank",
+   "sense": "river",
+   "used_in_experiments": true,
+   "variants": [
+    {
+     "block": 21,
+     "source_line": 695,
+     "active_in_original_script": false,
+     "queries": [
+      "river bank nature landscape grass water edge",
+      "river shoreline natural bank trees reflection",
+      "river bank soil erosion edge water close up",
+      "river bank green vegetation riverside landscape",
+      "river edge nature calm water bank scenic view",
+      "river bank muddy shore natural environment"
+     ]
+    },
+    {
+     "block": 22,
+     "source_line": 714,
+     "active_in_original_script": false,
+     "queries": [
+      "river bank shoreline natural grass and water",
+      "riverside landscape muddy bank trees reflection",
+      "river edge soil erosion bank macro photography",
+      "forest river bank rocks and vegetation",
+      "winding river bank aerial view nature",
+      "river bank in autumn fallen leaves water edge",
+      "snowy river bank winter landscape",
+      "dry river bank cracked soil desert environment",
+      "river bank reeds and cattails wetland",
+      "texture of river bank sand and pebbles close up",
+      "river bank mossy rocks water surface macro",
+      "gentle river bank slope green meadow"
+     ]
+    }
+   ]
+  },
+  "bat/animal": {
+   "dataset_folder": "bat_animal",
+   "homonym": "bat",
+   "sense": "animal",
+   "used_in_experiments": true,
+   "variants": [
+    {
+     "block": 10,
+     "source_line": 335,
+     "active_in_original_script": false,
+     "queries": [
+      "fruit bat wings spread close up high resolution",
+      "bat animal hanging upside down cave macro",
+      "flying bat night wildlife photography sharp focus",
+      "bat animal close up face fur texture detailed",
+      "bat wings open full body isolated dark background",
+      "wild bat animal macro high detail"
+     ]
+    },
+    {
+     "block": 11,
+     "source_line": 354,
+     "active_in_original_script": false,
+     "queries": [
+      "fruit bat flying wings spread macro",
+      "brown long-eared bat hanging upside down",
+      "flying fox bat wildlife photography high res",
+      "vampire bat animal close up face detail",
+      "little brown bat roosting in cave",
+      "bat wing membrane texture macro photography",
+      "bat ears and fur detail close up",
+      "nocturnal bat in flight dark sky",
+      "mother bat with baby animal photography",
+      "bat colony in limestone cave nature",
+      "fruit bat eating in tree canopy",
+      "bat silhouette against moonlight"
+     ]
+    }
+   ]
+  },
+  "bat/baseball": {
+   "dataset_folder": "bat_baseball",
+   "homonym": "bat",
+   "sense": "baseball",
+   "used_in_experiments": false,
+   "variants": [
+    {
+     "block": 12,
+     "source_line": 398,
+     "active_in_original_script": true,
+     "queries": [
+      "baseball bat isolated on white background",
+      "single baseball bat product photography",
+      "wooden baseball bat studio photograph",
+      "baseball bat side profile isolated",
+      "professional baseball bat catalog image",
+      "baseball bat barrel macro photography",
+      "baseball bat knob detail close up",
+      "baseball bat grip handle close up",
+      "wooden baseball bat texture detail",
+      "aluminum baseball bat product photograph",
+      "cylindrical baseball bat side view",
+      "rounded barrel baseball bat studio image",
+      "baseball bat tapered handle detail",
+      "unused baseball bat clean background",
+      "baseball bat centered object photography"
+     ]
+    }
+   ]
+  },
+  "bat/cricket": {
+   "dataset_folder": "bat_cricket",
+   "homonym": "bat",
+   "sense": "cricket",
+   "used_in_experiments": true,
+   "variants": [
+    {
+     "block": 10,
+     "source_line": 335,
+     "active_in_original_script": false,
+     "queries": [
+      "cricket bat on grass professional English willow bat",
+      "cricket bat isolated white background product photo",
+      "wooden cricket bat close up grain texture",
+      "cricket bat standing upright stadium ground",
+      "professional cricket bat clean background no player",
+      "cricket bat product photography high resolution"
+     ]
+    },
+    {
+     "block": 11,
+     "source_line": 354,
+     "active_in_original_script": false,
+     "queries": [
+      "English willow cricket bat wood grain texture",
+      "custom made cricket bat handle and grip",
+      "cricket bat isolated on white background product",
+      "professional grade cricket bat face and edges",
+      "cricket bat and ball on green grass pitch",
+      "cricket bat leaning against stadium wickets",
+      "brand new cricket bat in protective plastic",
+      "vintage wooden cricket bat antique style",
+      "cricket bat toe guard and sticker detail",
+      "flat face of cricket bat macro photography",
+      "cricket kit bag with bats inside",
+      "stack of cricket bats in sports shop"
+     ]
+    },
+    {
+     "block": 12,
+     "source_line": 398,
+     "active_in_original_script": true,
+     "queries": [
+      "cricket bat isolated on white background",
+      "single cricket bat product photography",
+      "flat faced cricket bat front view",
+      "cricket bat side profile isolated",
+      "professional cricket bat catalog image",
+      "English willow cricket bat wood grain texture",
+      "cricket bat blade close up",
+      "cricket bat splice detail photography",
+      "cricket bat handle grip close up",
+      "cricket bat toe guard macro",
+      "wide blade cricket bat studio photograph",
+      "flat face of cricket bat detailed view",
+      "cricket bat edge profile photography",
+      "unused wooden cricket bat clean background",
+      "cricket bat centered object photography"
+     ]
+    }
+   ]
+  },
+  "bow/ribbon": {
+   "dataset_folder": "bow_ribbon",
+   "homonym": "bow",
+   "sense": "ribbon",
+   "used_in_experiments": true,
+   "variants": [
+    {
+     "block": 4,
+     "source_line": 144,
+     "active_in_original_script": false,
+     "queries": [
+      "ribbon bow gift wrapping",
+      "decorative bow knot ribbon",
+      "hair bow ribbon accessory",
+      "gift box bow decoration",
+      "colorful ribbon bow close up",
+      "fabric bow knot macro"
+     ]
+    },
+    {
+     "block": 5,
+     "source_line": 163,
+     "active_in_original_script": false,
+     "queries": [
+      "silk ribbon bow for gift wrapping",
+      "satin decorative bow knot macro",
+      "velvet bow accessory for hair",
+      "festive ribbon bow on present box",
+      "tied ribbon bow close up photography",
+      "brightly colored fabric bow knot",
+      "pink ribbon bow hair clip",
+      "tuxedo bowtie formal wear close up",
+      "floral ribbon bow decoration",
+      "hanging ribbon bow ornament",
+      "ribbon bow texture weave macro",
+      "double loop ribbon bow knot",
+      "organza sheer ribbon bow"
+     ]
+    }
+   ]
+  },
+  "bow/weapon": {
+   "dataset_folder": "bow_weapon",
+   "homonym": "bow",
+   "sense": "weapon",
+   "used_in_experiments": true,
+   "variants": [
+    {
+     "block": 4,
+     "source_line": 144,
+     "active_in_original_script": false,
+     "queries": [
+      "archery bow weapon",
+      "bow and arrow shooting",
+      "recurve bow archery",
+      "archer holding bow",
+      "wooden bow hunting weapon",
+      "target archery bow"
+     ]
+    },
+    {
+     "block": 5,
+     "source_line": 163,
+     "active_in_original_script": false,
+     "queries": [
+      "modern recurve bow archery equipment",
+      "compound bow hunting weapon detailed view",
+      "olympic archery bow isolated",
+      "carbon fiber archery bow tech",
+      "traditional wooden longbow archery",
+      "medieval English longbow weapon",
+      "handcrafted yew wood bow",
+      "reflex bow traditional hunting",
+      "bowstring and riser detail archery",
+      "archer drawing a recurve bow back view",
+      "wooden bow handle and limbs macro",
+      "bow and arrow set on grass background",
+      "archery range equipment bow rack"
+     ]
+    }
+   ]
+  },
+  "crane/bird": {
+   "dataset_folder": "crane_bird",
+   "homonym": "crane",
+   "sense": "bird",
+   "used_in_experiments": true,
+   "variants": [
+    {
+     "block": 13,
+     "source_line": 446,
+     "active_in_original_script": false,
+     "queries": [
+      "crane bird standing in water wildlife photography",
+      "white crane bird long neck wetland nature",
+      "crane bird close up feathers detail natural background",
+      "crane bird flying wings spread sky",
+      "crane bird in lake reflection wildlife",
+      "crane bird full body natural habitat"
+     ]
+    },
+    {
+     "block": 14,
+     "source_line": 465,
+     "active_in_original_script": false,
+     "queries": [
+      "red-crowned crane bird dancing in snow",
+      "sandhill crane bird close up head detail",
+      "whooping crane bird wildlife photography",
+      "grey crowned crane bird feathers macro",
+      "great blue heron and crane bird comparison",
+      "crane bird standing in misty wetland morning",
+      "flying crane bird silhouette sunset",
+      "crane bird nest with eggs nature photography",
+      "flock of cranes bird migration sky",
+      "crane bird wing feathers texture close up",
+      "long legs of crane bird in water macro",
+      "crane bird beak and eye detail wildlife"
+     ]
+    }
+   ]
+  },
+  "crane/machine": {
+   "dataset_folder": "crane_machine",
+   "homonym": "crane",
+   "sense": "machine",
+   "used_in_experiments": true,
+   "variants": [
+    {
+     "block": 13,
+     "source_line": 446,
+     "active_in_original_script": false,
+     "queries": [
+      "construction crane heavy machinery building site",
+      "tower crane construction skyline no workers",
+      "yellow crane lifting materials construction site",
+      "crane machine industrial equipment clear sky",
+      "tower crane close up metal structure cables",
+      "construction crane isolated sky background"
+     ]
+    },
+    {
+     "block": 14,
+     "source_line": 465,
+     "active_in_original_script": false,
+     "queries": [
+      "tower crane construction site skyline high res",
+      "luffing jib tower crane metal structure",
+      "crane cabin and operator view no people",
+      "mobile hydraulic crane truck heavy lifting",
+      "crawler crane on construction tracks",
+      "overhead gantry crane factory interior",
+      "port harbor crane loading shipping containers",
+      "crane steel cable and pulley hook macro",
+      "yellow lattice boom crane structure detail",
+      "heavy duty crane outriggers and pads",
+      "tower crane counterweights and jib detail",
+      "telescopic crane arm extended against sky"
+     ]
+    }
+   ]
+  },
+  "file/document": {
+   "dataset_folder": "file_document",
+   "homonym": "file",
+   "sense": "document",
+   "used_in_experiments": true,
+   "variants": [
+    {
+     "block": 27,
+     "source_line": 877,
+     "active_in_original_script": false,
+     "queries": [
+      "manila file folder with paper documents",
+      "office file cabinet with hanging folders",
+      "stack of paper files on office desk",
+      "document file folder label close up",
+      "organized paper files in archive box",
+      "ring binder file for documents photography",
+      "texture of paper document files macro",
+      "legal size file folder isolated white background",
+      "open file folder showing paper pages",
+      "digital file icon document symbol minimalist",
+      "bureaucracy paper files pile high resolution"
+     ]
+    }
+   ]
+  },
+  "file/tool": {
+   "dataset_folder": "file_tool",
+   "homonym": "file",
+   "sense": "tool",
+   "used_in_experiments": true,
+   "variants": [
+    {
+     "block": 27,
+     "source_line": 877,
+     "active_in_original_script": false,
+     "queries": [
+      "metal hand file tool for steel smoothing",
+      "wood rasp file tool for carpentry macro",
+      "set of industrial metal files various shapes",
+      "needle file tool set for precision work",
+      "half round metal file tool close up",
+      "steel file tool surface texture macro",
+      "rusty vintage metal hand file photography",
+      "file tool teeth and handle detail",
+      "carpenter using wood file tool close up",
+      "mechanical metal file tool isolated white background",
+      "flat bastard file tool for metalwork",
+      "sharpening a blade with a metal file tool"
+     ]
+    }
+   ]
+  },
+  "keyboard/computer": {
+   "dataset_folder": "keyboard_computer",
+   "homonym": "keyboard",
+   "sense": "computer",
+   "used_in_experiments": true,
+   "variants": [
+    {
+     "block": 17,
+     "source_line": 569,
+     "active_in_original_script": false,
+     "queries": [
+      "computer keyboard white background product photo",
+      "mechanical keyboard RGB lights close up",
+      "laptop keyboard keys close up typing device",
+      "computer keyboard isolated clean background",
+      "black keyboard device product photography high resolution",
+      "keyboard keys macro letters detail close up"
+     ]
+    },
+    {
+     "block": 18,
+     "source_line": 588,
+     "active_in_original_script": false,
+     "queries": [
+      "mechanical computer keyboard RGB backlit close up",
+      "wireless computer keyboard white background product",
+      "gaming keyboard mechanical switches macro detail",
+      "qwerty computer keyboard letters and symbols",
+      "laptop keyboard keys typing close up",
+      "ergonomic split computer keyboard tech",
+      "tenkeyless mechanical keyboard desk setup",
+      "macbook keyboard butterfly keys macro",
+      "illuminated computer keyboard keys dark room",
+      "black office computer keyboard top view",
+      "computer keyboard circuit board and switches",
+      "keyboard keycaps removal tool photography",
+      "dusty old computer keyboard hardware macro",
+      "modern slim bluetooth computer keyboard"
+     ]
+    }
+   ]
+  },
+  "keyboard/piano": {
+   "dataset_folder": "keyboard_piano",
+   "homonym": "keyboard",
+   "sense": "piano",
+   "used_in_experiments": true,
+   "variants": [
+    {
+     "block": 17,
+     "source_line": 569,
+     "active_in_original_script": false,
+     "queries": [
+      "piano keyboard keys close up black white keys macro",
+      "electronic piano keyboard instrument top view clean",
+      "piano keyboard side angle keys detail high resolution",
+      "grand piano keyboard close up sharp focus",
+      "music keyboard instrument isolated clean background",
+      "piano keys macro texture black white contrast"
+     ]
+    },
+    {
+     "block": 18,
+     "source_line": 588,
+     "active_in_original_script": false,
+     "queries": [
+      "grand piano keyboard keys ivory and ebony macro",
+      "digital piano keyboard musical instrument top view",
+      "classical piano keys close up high resolution",
+      "synthesizer keyboard piano keys layout photography",
+      "upright piano keyboard side view sharp focus",
+      "piano keys playing hands motion blurweighted piano keys texture close up",
+      "black and white piano keyboard repeating pattern",
+      "vintage piano keyboard wood and ivory",
+      "electric piano keyboard console on stand",
+      "midi keyboard controller studio equipment",
+      "concert grand piano keys close up lighting",
+      "piano keyboard octave close up detail"
+     ]
+    }
+   ]
+  },
+  "mouse/animal": {
+   "dataset_folder": "mouse_animal",
+   "homonym": "mouse",
+   "sense": "animal",
+   "used_in_experiments": true,
+   "variants": [
+    {
+     "block": 0,
+     "source_line": 17,
+     "active_in_original_script": false,
+     "queries": [
+      "mouse rodent wildlife",
+      "mouse animal close up",
+      "small mouse rodent",
+      "house mouse animal",
+      "field mouse nature",
+      "rodent mouse macro"
+     ]
+    },
+    {
+     "block": 1,
+     "source_line": 36,
+     "active_in_original_script": false,
+     "queries": [
+      "wild wood mouse in forest leaves macro",
+      "small field mouse foraging in grass",
+      "harvest mouse climbing wheat stalk wildlife",
+      "dormouse curled up in nest nature",
+      "house mouse on wooden floor close up",
+      "tiny brown rodent whiskers macro photography",
+      "white laboratory mouse on clean background",
+      "fancy pet mouse colorful fur macro",
+      "albino mouse rodent red eyes detail",
+      "mouse rodent paws and tail detail",
+      "rodent mouse sniffing air wildlife"
+     ]
+    }
+   ]
+  },
+  "mouse/device": {
+   "dataset_folder": "mouse_device",
+   "homonym": "mouse",
+   "sense": "device",
+   "used_in_experiments": true,
+   "variants": [
+    {
+     "block": 0,
+     "source_line": 17,
+     "active_in_original_script": false,
+     "queries": [
+      "computer mouse white background",
+      "wireless mouse product",
+      "gaming mouse RGB",
+      "USB computer mouse",
+      "laptop mouse device",
+      "optical mouse close up"
+     ]
+    },
+    {
+     "block": 1,
+     "source_line": 36,
+     "active_in_original_script": false,
+     "queries": [
+      "ergonomic vertical computer mouse office",
+      "wireless optical mouse on grey mousepad",
+      "apple magic mouse minimalist product shot",
+      "logitech pebble mouse compact design",
+      "vintage beige computer mouse 1990s",
+      "RGB gaming mouse with side buttons macro",
+      "high-end mechanical gaming mouse tech",
+      "gaming setup peripherals computer mouse",
+      "trackball computer mouse stationary device",
+      "disassembled computer mouse internal circuit",
+      "professional CAD 3D navigation mouse",
+      "computer mouse top view white background",
+      "wireless mouse charging dock tech"
+     ]
+    }
+   ]
+  },
+  "nail/fingernail": {
+   "dataset_folder": "nail_fingernail",
+   "homonym": "nail",
+   "sense": "fingernail",
+   "used_in_experiments": true,
+   "variants": [
+    {
+     "block": 25,
+     "source_line": 816,
+     "active_in_original_script": false,
+     "queries": [
+      "fingernail close up macro natural nail bed texture high resolution",
+      "human fingernail clean natural macro detail skin and nail close up",
+      "fingernail macro photography detailed nail surface texture",
+      "natural fingernail close up minimal background sharp focus",
+      "fingernail macro high detail cuticle and nail plate",
+      "clean fingernail close up soft lighting macro shot"
+     ]
+    },
+    {
+     "block": 26,
+     "source_line": 835,
+     "active_in_original_script": false,
+     "queries": [
+      "human fingernail anatomy nail bed macro",
+      "fingernail cuticle and lunula close up photography",
+      "fingertip and nail plate texture macro",
+      "short natural fingernails clean hand",
+      "fingernail surface ridges macro high detail",
+      "human thumb nail macro detail skin texture",
+      "manicured natural fingernails no polish",
+      "fingernails on adult hand close up photography",
+      "healthy human fingernails macro soft lighting",
+      "side view of human fingernail and fingertip",
+      "pointing finger with natural nail macro",
+      "transparent fingernail edge close up"
+     ]
+    }
+   ]
+  },
+  "nail/metal": {
+   "dataset_folder": "nail_metal",
+   "homonym": "nail",
+   "sense": "metal",
+   "used_in_experiments": true,
+   "variants": [
+    {
+     "block": 25,
+     "source_line": 816,
+     "active_in_original_script": false,
+     "queries": [
+      "metal nail isolated white background steel nail product photo",
+      "iron nail close up macro texture sharp focus hardware object",
+      "steel nail product photography clean background high resolution",
+      "construction nail metal isolated studio lighting",
+      "metal nail macro detail rust texture close up",
+      "hardware nail object isolated minimal background"
+     ]
+    },
+    {
+     "block": 26,
+     "source_line": 835,
+     "active_in_original_script": false,
+     "queries": [
+      "galvanized steel nails bundle hardware",
+      "common wire nails for wood construction",
+      "rusty iron nails macro texture detail",
+      "masonry nails for concrete metal hardware",
+      "clout nails for roofing large head macro",
+      "metal nail head and shank detail macro",
+      "sharp point of steel nail close up",
+      "pile of shiny new construction nails",
+      "finishing nails for carpentry isolated",
+      "metal nail driven into wood macro",
+      "box of steel hardware nails product shot",
+      "stainless steel deck nails isolated white background",
+      "bent rusty metal nail macro photography"
+     ]
+    }
+   ]
+  },
+  "palm/hand": {
+   "dataset_folder": "palm_hand",
+   "homonym": "palm",
+   "sense": "hand",
+   "used_in_experiments": true,
+   "variants": [
+    {
+     "block": 2,
+     "source_line": 81,
+     "active_in_original_script": false,
+     "queries": [
+      "human palm hand lines close up",
+      "open hand palm gesture",
+      "palm of hand skin texture",
+      "hand palm facing camera",
+      "human hand palm macro",
+      "palmistry hand lines close up"
+     ]
+    },
+    {
+     "block": 3,
+     "source_line": 100,
+     "active_in_original_script": false,
+     "queries": [
+      "human palm of hand lines macro",
+      "detailed texture of human palm skin",
+      "open human hand palm anatomy",
+      "human hand palm facing forward",
+      "hand palm creases close up photography",
+      "macro shot of inner hand palm",
+      "bare human palm no jewelry",
+      "outstretched hand palm gesture",
+      "human palm showing fingerprints and lines",
+      "cupped human hand palm view",
+      "flat hand palm on table surface",
+      "different human palm skin tones close up",
+      "wrinkled palm of elderly hand macro",
+      "child's small hand palm detail"
+     ]
+    }
+   ]
+  },
+  "palm/tree": {
+   "dataset_folder": "palm_tree",
+   "homonym": "palm",
+   "sense": "tree",
+   "used_in_experiments": true,
+   "variants": [
+    {
+     "block": 2,
+     "source_line": 81,
+     "active_in_original_script": false,
+     "queries": [
+      "palm tree tropical beach",
+      "coconut palm tree",
+      "date palm tree desert",
+      "palm leaves close up",
+      "palm tree nature landscape",
+      "tropical palm tree sky"
+     ]
+    },
+    {
+     "block": 3,
+     "source_line": 100,
+     "active_in_original_script": false,
+     "queries": [
+      "tall coconut palm tree botanical photo",
+      "date palm tree orchard desert",
+      "areca palm plant indoor houseplant",
+      "fan palm tree leaves structure",
+      "royal palm tree trunk and fronds",
+      "palm tree fronds against blue sky",
+      "texture of palm tree bark close up",
+      "tropical palm leaves pattern macro",
+      "palm tree silhouette at sunset",
+      "tropical island palm tree forest",
+      "palm trees lining a coastal road",
+      "mediterranean palm tree garden",
+      "lush green palm canopy view from below"
+     ]
+    }
+   ]
+  },
+  "ring/boxing": {
+   "dataset_folder": "ring_boxing",
+   "homonym": "ring",
+   "sense": "boxing",
+   "used_in_experiments": true,
+   "variants": [
+    {
+     "block": 6,
+     "source_line": 206,
+     "active_in_original_script": false,
+     "queries": [
+      "empty boxing ring wide angle view",
+      "boxing ring arena no people",
+      "professional boxing ring empty stadium",
+      "boxing ring ropes corner view",
+      "boxing ring indoor gym empty",
+      "boxing ring top view empty"
+     ]
+    },
+    {
+     "block": 7,
+     "source_line": 225,
+     "active_in_original_script": false,
+     "queries": [
+      "empty professional boxing ring ropes corner",
+      "professional wrestling ring empty stadium",
+      "MMA octagon ring empty arena",
+      "boxing ring blue and red corner poles",
+      "underground boxing ring gym lighting",
+      "canvas texture of boxing ring floor close up",
+      "old boxing ring ropes and turnbuckles",
+      "kickboxing ring empty wide angle",
+      "low angle view of empty boxing ring",
+      "overhead view of professional boxing ring",
+      "boxing ring spotlight arena atmosphere",
+      "empty combat sports ring isolated lighting",
+      "wooden boxing ring structure vintage"
+     ]
+    }
+   ]
+  },
+  "ring/jewelry": {
+   "dataset_folder": "ring_jewelry",
+   "homonym": "ring",
+   "sense": "jewelry",
+   "used_in_experiments": true,
+   "variants": [
+    {
+     "block": 6,
+     "source_line": 206,
+     "active_in_original_script": false,
+     "queries": [
+      "diamond engagement ring macro photo",
+      "gold ring jewelry white background",
+      "wedding ring close up velvet background",
+      "silver ring product photography",
+      "luxury diamond ring macro",
+      "ring jewelry isolated clean background"
+     ]
+    },
+    {
+     "block": 7,
+     "source_line": 225,
+     "active_in_original_script": false,
+     "queries": [
+      "solitaire diamond engagement ring macro",
+      "gold wedding band on velvet cushion",
+      "platinum ring with emerald gemstone photography",
+      "vintage sapphire ring jewelry detail",
+      "rose gold ring jewelry white background",
+      "brushed titanium ring jewelry close up",
+      "silver signet ring product photography",
+      "hammered metal ring jewelry texture macro",
+      "stack of gold rings jewelry isolated",
+      "luxury ring jewelry in display box",
+      "hand wearing diamond ring jewelry close up",
+      "interlocked wedding rings jewelry macro",
+      "minimalist thin gold ring jewelry"
+     ]
+    }
+   ]
+  },
+  "seal/animal": {
+   "dataset_folder": "seal_animal",
+   "homonym": "seal",
+   "sense": "animal",
+   "used_in_experiments": true,
+   "variants": [
+    {
+     "block": 15,
+     "source_line": 507,
+     "active_in_original_script": false,
+     "queries": [
+      "seal animal lying on beach wildlife close up",
+      "harbor seal face whiskers macro photography",
+      "seal swimming underwater ocean wildlife",
+      "seal animal resting on rocks coastal habitat",
+      "seal close up wet fur texture natural lighting",
+      "seal group on beach wildlife scene"
+     ]
+    },
+    {
+     "block": 16,
+     "source_line": 526,
+     "active_in_original_script": false,
+     "queries": [
+      "harp seal pup white fur arctic ice",
+      "harbor seal resting on coastal rocks",
+      "elephant seal animal beach wildlife macro",
+      "fur seal swimming in blue water",
+      "monk seal wildlife photography close up",
+      "seal animal whiskers and snout macro detail",
+      "wet seal fur texture close up natural lighting",
+      "seal flippers and tail anatomy wildlife",
+      "seal animal eyes close up emotional look",
+      "seal colony resting on iceberg arctic",
+      "seal animal sunbathing on sand beach",
+      "underwater seal swimming ocean habitat",
+      "seal animal vocalizing on rocks"
+     ]
+    }
+   ]
+  },
+  "seal/stamp": {
+   "dataset_folder": "seal_stamp",
+   "homonym": "seal",
+   "sense": "stamp",
+   "used_in_experiments": true,
+   "variants": [
+    {
+     "block": 15,
+     "source_line": 507,
+     "active_in_original_script": false,
+     "queries": [
+      "wax seal stamp red wax letter close up macro",
+      "official seal stamp on document paper",
+      "wax seal impression texture macro photography",
+      "vintage wax seal envelope close up",
+      "seal stamp tool and wax sealing process",
+      "red wax seal on paper isolated clean background"
+     ]
+    },
+    {
+     "block": 16,
+     "source_line": 526,
+     "active_in_original_script": false,
+     "queries": [
+      "red wax seal impression on envelope macro",
+      "gold wax seal stamp vintage letter",
+      "wax seal melting process detail",
+      "custom wax seal stamp design jewelry style",
+      "notary public embossed seal on document",
+      "official government seal stamp paper texture",
+      "corporate gold foil seal certificate close up",
+      "ink stamp seal on white paper background",
+      "vintage metal seal stamp tool handle",
+      "rubber stamp seal mark on document",
+      "wax seal kit with spoon and candle",
+      "antique wax seal collection macro",
+      "stamped seal logo on parchment paper"
+     ]
+    }
+   ]
+  },
+  "spring/coil": {
+   "dataset_folder": "spring_coil",
+   "homonym": "spring",
+   "sense": "coil",
+   "used_in_experiments": true,
+   "variants": [
+    {
+     "block": 23,
+     "source_line": 755,
+     "active_in_original_script": false,
+     "queries": [
+      "metal coil spring isolated white background high resolution",
+      "steel spring close up macro texture industrial component",
+      "mechanical coil spring product photography clean background",
+      "compression spring metal isolated studio lighting",
+      "coil spring engineering part close up detail",
+      "metal spring macro high detail industrial object"
+     ]
+    },
+    {
+     "block": 24,
+     "source_line": 774,
+     "active_in_original_script": false,
+     "queries": [
+      "metal coil spring compression industrial isolated",
+      "steel extension spring hooks close up macro",
+      "helical coil spring engineering component detail",
+      "torsion spring metal hardware product photography",
+      "leaf spring suspension system vehicle part",
+      "automotive coil spring suspension part",
+      "watch clockwork spring internal gears macro",
+      "rusty old metal spring scrap texture",
+      "heavy duty industrial coil spring facility",
+      "coiled wire spring texture macro photography",
+      "metal spring isolated on dark background studio",
+      "spiral metal coil hardware detail"
+     ]
+    }
+   ]
+  },
+  "spring/season": {
+   "dataset_folder": "spring_season",
+   "homonym": "spring",
+   "sense": "season",
+   "used_in_experiments": true,
+   "variants": [
+    {
+     "block": 23,
+     "source_line": 755,
+     "active_in_original_script": false,
+     "queries": [
+      "spring season flowers blooming garden colorful landscape",
+      "spring blossom trees nature pink flowers scenic view",
+      "spring meadow green grass flowers bright sunlight",
+      "cherry blossom spring season park landscape",
+      "spring flowers close up natural lighting colorful",
+      "spring countryside landscape fresh green plants"
+     ]
+    },
+    {
+     "block": 24,
+     "source_line": 774,
+     "active_in_original_script": false,
+     "queries": [
+      "spring meadow wildflowers blooming landscape",
+      "cherry blossom sakura trees spring park",
+      "spring tulips garden colorful row photography",
+      "apple blossom orchard spring season fresh",
+      "daffodils and crocuses spring flowers macro",
+      "fresh green leaves budding on spring branch",
+      "spring forest morning sunlight through trees",
+      "lush green countryside spring landscape aerial",
+      "spring rain droplets on green grass nature",
+      "bright spring sunlight morning garden scene",
+      "spring landscape with blue sky and white clouds",
+      "green field hills spring season scenery",
+      "spring nature background soft bokeh flowers"
+     ]
+    }
+   ]
+  },
+  "tank/military": {
+   "dataset_folder": "tank_military",
+   "homonym": "tank",
+   "sense": "military",
+   "used_in_experiments": true,
+   "variants": [
+    {
+     "block": 19,
+     "source_line": 632,
+     "active_in_original_script": false,
+     "queries": [
+      "military tank vehicle battlefield camouflage high resolution",
+      "army tank desert terrain heavy armored vehicle",
+      "battle tank front view tracks and cannon detail",
+      "military tank side view open terrain no soldiers",
+      "armored tank vehicle muddy field close up tracks",
+      "modern military tank isolated outdoor clear sky"
+     ]
+    },
+    {
+     "block": 20,
+     "source_line": 651,
+     "active_in_original_script": false,
+     "queries": [
+      "main battle tank armored vehicle desert camouflage",
+      "military tank turret and cannon barrel detail",
+      "army tank caterpillar tracks mud close up",
+      "modern armored tank side profile military",
+      "t-90 military tank forest terrain photography",
+      "vintage world war II tiger tank museum",
+      "abrams military tank heavy armor isolated",
+      "panzer military tank historical vehicle",
+      "armored personnel carrier vs main battle tank",
+      "military tank firing cannon smoke macro",
+      "tank commander hatch and periscope detail",
+      "heavy tank tracks texture on dirt road",
+      "military tank crossing trench obstacle",
+      "armored vehicle reactive armor plates detail"
+     ]
+    }
+   ]
+  },
+  "tank/storage": {
+   "dataset_folder": "tank_storage",
+   "homonym": "tank",
+   "sense": "storage",
+   "used_in_experiments": true,
+   "variants": [
+    {
+     "block": 19,
+     "source_line": 632,
+     "active_in_original_script": false,
+     "queries": [
+      "water storage tank cylindrical white background high resolution",
+      "plastic water tank rooftop building clean background",
+      "industrial storage tank metal container facility",
+      "large water tank isolated white background product photo",
+      "overhead water tank residential building rooftop",
+      "industrial liquid storage tank close up metal texture"
+     ]
+    },
+    {
+     "block": 20,
+     "source_line": 651,
+     "active_in_original_script": false,
+     "queries": [
+      "cylindrical rooftop water storage tank white plastic",
+      "overhead residential water tank building top",
+      "black plastic vertical storage tank isolated",
+      "home water reservoir tank product photography",
+      "polyethylene water tank outdoor garden",
+      "stainless steel industrial liquid storage tank",
+      "chemical storage tank facility vertical pipes",
+      "large propane storage tank white metal",
+      "fermentation tank brewery stainless steel macro",
+      "silo style storage tank agriculture isolated",
+      "water tank inlet valve and lid close up",
+      "texture of corrugated metal storage tank",
+      "array of industrial storage tanks aerial view"
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,19 @@
+# Paper: Section 7.6, Table 10 (sensitivity of semantic partition discovery to the clustering strategy).
+# Changed parameter: discovery.method = kmeans_pp: K-Means++ (default, Table 10 row 1).
+# Setting: apple, forget apple_fruit, M = 5 exemplars, K by the elbow on the method's own objective (K = 1..8),
+# discovery only (silhouette / ARI / NMI / purity / coverage / |D_f|/|D_t|), seeds 0, 1, 2.
+base: ../../main/table1_homonym18k.yaml
+experiment: ablation_clustering_kmeans_pp
+output_dir: ablations/clustering/kmeans_pp
+homonyms: [apple]
+directions: [apple_fruit]
+methods: []
+discovery_only: true
+plot_elbow: true
+exemplar_source: folder
+seeds: [0, 1, 2]
+discovery:
+  method: kmeans_pp
+  k: null
+# One Stage-1 model (seed 0) shared by the three discovery seeds, as in table10_recompute.py.
+stage1_fixed_seed: 0

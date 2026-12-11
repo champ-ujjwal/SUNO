@@ -6,8 +6,8 @@ SUNO forgets one of them (one "sense" of the new label) while keeping the other(
 Example (paper App. C.1, Table C2): elephant and whale share the label "ElephantAndWhale" (99-way zero-shot);
 forget whale, then forget elephant.
 
-    python merge_unlearn.py --classes elephant whale                    # label ElephantAndWhale, both directions
-    python merge_unlearn.py --classes apple pear --label fruit --forget pear
+    python scripts/merge_unlearn.py --classes elephant whale                    # label ElephantAndWhale, both directions
+    python scripts/merge_unlearn.py --classes apple pear --label fruit --forget pear
 
 Pipeline (per seed)
     data      MergedCifar100: the merged classes are paired with "a photo of <label>", every other class keeps
@@ -36,8 +36,8 @@ import os
 import sys
 import time
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # repository root
+sys.path.insert(0, ROOT)
 
 import numpy as np  # noqa: E402
 
@@ -54,7 +54,7 @@ def parse():
     ap.add_argument("--seeds", nargs="+", type=int, default=[0])
     ap.add_argument("--s1_epochs", type=int, default=1, help="Stage-1 epochs (paper: 1)")
     ap.add_argument("--lambda_m", type=float, default=40.0, help="Stage-1 lambda_m (paper: not stated; 40)")
-    ap.add_argument("--out", default=None, help="output folder (default: outputs_merge/<label>)")
+    ap.add_argument("--out", default=None, help="output folder (default: outputs/merge/<label>)")
     ap.add_argument("--num_workers", type=int, default=6, help="DataLoader workers")
     ap.add_argument("--smoke", action="store_true", help="tiny run for testing (20 train / 5 test images per class)")
     a = ap.parse_args()
@@ -65,7 +65,7 @@ def parse():
     a.forget = [c.replace("_", " ") for c in a.forget] if a.forget else list(a.classes)
     if not set(a.forget) <= set(a.classes):
         ap.error(f"--forget {a.forget} must be among --classes {a.classes}")
-    a.out = a.out or os.path.join(HERE, "outputs_merge" + ("_smoke" if a.smoke else ""), a.label)
+    a.out = a.out or os.path.join(ROOT, "outputs", "merge" + ("_smoke" if a.smoke else ""), a.label)
     return a
 
 

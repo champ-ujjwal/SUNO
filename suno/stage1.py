@@ -43,9 +43,8 @@ def train_stage1_merge(ds, idx, seed, epochs, log, lr=_cfg.STAGE1_LR, batch=_cfg
     """Synthetic-homonym Stage 1 (App. C.1): L_merge = L_CLIP + lambda_m * L_ref,
     L_ref = 1/N sum_i ||z_ft_i - z_i||^2 between the normalised image embeddings of the model being
     fine-tuned and of the frozen model it starts from (pre-trained CLIP; fresh LoRA is the identity).
-    Everything else is train_stage1 (same seeding, loader, optimiser, lr, batch). lambda_m = 40 is the
-    value of the legacy reptile code (the paper does not state it); note that the legacy code used
-    F.mse_loss (mean over the 512 dims) while this follows the paper's squared L2 norm."""
+    Everything else is train_stage1 (same seeding, loader, optimiser, lr, batch). lambda_m = 40;
+    L_ref is the squared L2 norm (sum over the 512 dims), as in the paper."""
     set_seed(seed)
     model = fresh_model()
     ref = make_teacher(model)

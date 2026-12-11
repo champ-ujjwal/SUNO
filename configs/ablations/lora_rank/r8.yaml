@@ -1,0 +1,11 @@
+# Paper: Section 7.4, Table 9 (effect of the LoRA rank on Homonym18K).
+# Changed parameter: model.lora_r = 8 (default 8); lora_alpha stays 16, as in the original code.
+# The rank applies to the vision and text LoRA (Stage 1 is re-trained with this rank).
+# All homonyms and forget directions of Table 1.
+base: ../../main/table1_homonym18k.yaml
+experiment: ablation_lora_rank_r8
+output_dir: ablations/lora_rank/r8
+methods: [suno]
+model:
+  lora_r: 8
+  lora_alpha: 16

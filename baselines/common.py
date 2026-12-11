@@ -1,8 +1,7 @@
 """
 Shared pieces of the standard unlearning baselines (paper Appendix B.2) and the run_baseline dispatcher.
 
-These baselines are NEW implementations of Appendix B.2 as written in the paper (author decision); they
-are not copies of the legacy research scripts. Common protocol (identical for every baseline):
+Common protocol (identical for every baseline):
 
   * start from a copy of the shared Stage-1 ('Original') model, built by the caller;
   * only the vision-tower LoRA is trained, the text tower is frozen (App. B.2);

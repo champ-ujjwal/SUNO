@@ -1,0 +1,11 @@
+# Paper: Appendix E, Table E4 (effect of the LoRA adapter placement).
+# Changed parameter: Late transformer blocks: LoRA (c_fc + c_proj) only in vision blocks 6-11.
+# The block restriction applies to the vision tower; the text LoRA keeps c_fc + c_proj in all blocks.
+# All homonyms and forget directions of Table 1.
+base: ../../main/table1_homonym18k.yaml
+experiment: ablation_lora_placement_late_blocks
+output_dir: ablations/lora_placement/late_blocks
+methods: [suno]
+model:
+  target_modules: [c_fc, c_proj]
+  vision_blocks: late

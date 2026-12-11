@@ -5,11 +5,11 @@ Associations in CLIP", ACL 2025, arXiv:2410.23330), CIFAR-100 setting.
 Protocol (CLIPErase Sec. 5.1 "Implementation Details" + App. A.3, CIFAR-100):
     20 epochs, batch size 16, Adam, initial lr 1e-6; CLIPErase loss weights lambda1 = 1 (L_RM),
     lambda2 = 3 (L_FM), lambda3 = 3 (L_CM). CLIPErase modifies BOTH encoders; lr 1e-6 is a full fine-tuning
-    rate, so (author decision) the Stage-1 LoRA is merged into the CLIP weights, the model is cast to float32
+    rate, so the Stage-1 LoRA is merged into the CLIP weights, the model is cast to float32
     (an Adam step of 1e-6 would be rounded away on fp16 weights) and every weight of both encoders is trained
     (logit_scale frozen).
     One epoch = one pass over D_f (500 images, 32 steps of 16); methods that use retain data draw one retain
-    batch of 16 from D_r = all other training images per step (cycled loader). [author decision]
+    batch of 16 from D_r = all other training images per step (cycled loader).
     CLIPErase selects "the best checkpoint from the validation set"; its selection criterion is not given,
     so the final model is evaluated (no checkpoint selection).
 

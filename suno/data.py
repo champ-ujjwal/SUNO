@@ -3,7 +3,7 @@ Datasets and the image transform.
 
 * HomonymDataset : one folder per sense (``<root>/<homonym>_<sense>/*.jpg``); every image is paired with
                    its coarse prompt "a photo of <homonym>" (homonym setting). ``exclude_classes`` drops
-                   whole sense folders (author decision: bat_baseball is excluded everywhere).
+                   whole sense folders (bat_baseball is excluded everywhere).
 * Cifar100       : CIFAR-100 with the same interface (prompt "a photo of <class>", 100-way gallery).
 * MergedCifar100 : CIFAR-100 with several classes merged under one text label (synthetic homonyms,
                    App. C: ElephantAndWhale, reptile).

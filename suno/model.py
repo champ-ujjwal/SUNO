@@ -115,7 +115,7 @@ def apply_lora(clip_model, r=None, lora_alpha=None, lora_dropout=None, target_mo
                vision_blocks="__cfg__", backbone=None, vision_target_modules="__cfg__"):
     """Applies LoRA to both the Vision and Text encoders.
     vision_target_modules (None = target_modules, the original) changes only the ViT vision-tower LoRA
-    (placement ablation, Table H7); the text LoRA always uses target_modules."""
+    (placement ablation, Table E4); the text LoRA always uses target_modules."""
     r = MODEL_CFG["lora_r"] if r is None else r
     lora_alpha = MODEL_CFG["lora_alpha"] if lora_alpha is None else lora_alpha
     lora_dropout = MODEL_CFG["lora_dropout"] if lora_dropout is None else lora_dropout
