@@ -1,7 +1,7 @@
 # Homonym18K
 
 Homonym18K contains 15 homonyms with two senses each (30 senses), with 500 training and 100 test images per
-sense (bat_cricket has 99 test images), 17,999 images in total. Every image is paired with the coarse prompt
+sense, about 18,000 images in total. Every image is paired with the coarse prompt
 `"a photo of <homonym>"`. Sense labels are used only to pick SUNO's M forget exemplars, for the ground-truth
 partition of SUNO-P, and for evaluation.
 
